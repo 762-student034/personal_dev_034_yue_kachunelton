@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ログイン - チョアYO</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <h1>チョアYO</h1>
+</header>
+<main>
+    <div th:if="${error}" style="color: red;">
+        <p th:text="${error}"></p>
+    </div>
+
+    <form action="/login" method="post" th:object="${loginForm}">
+        <input type="text"     th:field="*{email}"    placeholder="メールアドレス"><br>
+        <input type="password" th:field="*{password}" placeholder="パスワード"><br>
+        <button>ログイン</button>
+    </form>
+
+    <a href="/user/new">新規会員登録はこちら</a>
+</main>
+</body>
+</html>
