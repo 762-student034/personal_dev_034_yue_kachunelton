@@ -2,47 +2,76 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <title>新規登録</title>
+	<meta charset="UTF-8">
+	<title>新規登録</title>
+<link rel="stylesheet" th:href="@{/style.css}">
 </head>
 
 <body>
-<h1>新規登録</h1>
 
-<form th:action="@{/register}" method="post">
-    <table>
-		
-		<input type="hidden" name="role" th:value="parent">
-		
-        <tr>
-            <th>ユーザー名</th>
-            <td><input type="text"  name="username"></td>
-        </tr>
-		
-		<tr>
-		    <th>メール</th>
-		    <td><input type="text"  name="email"></td>
-		</tr>
+	<h1 th:text="${loginUser != null and loginUser.role == 'parent'} ? '子供登録' : '新規登録'"></h1>
 
-        <tr>
-            <th>パスワード</th>
-            <td><input type="password" name="password"></td>
-        </tr>
+	<!-- 親がログインしていない場合（通常の新規登録） -->
+	<div th:if="${loginUser == null}" class="form-container">
+		<form th:action="@{/user/add}" method="post" th:object="${registerForm}">
+			<table>
+				<input type="hidden" th:field="*{role}" value="parent">
 
-		<tr>
-		    <th>パスワード再入力</th>
-		    <td><input type="password" name="password_confirm"></td>
-		</tr>
+				<tr>
+					<th>ユーザー名</th>
+					<td><input type="text" th:field="*{name}"></td>
+				</tr>
+				<tr>
+					<th>メール</th>
+					<td><input type="text" th:field="*{email}"></td>
+				</tr>
+				<tr>
+					<th>パスワード</th>
+					<td><input type="password" th:field="*{password}"></td>
+				</tr>
+				<tr>
+					<th>パスワード再入力</th>
+					<td><input type="password" th:field="*{passwordConfirm}"></td>
+				</tr>
+			</table>
+			<button>登録</button>
+		</form>
+	</div>
 
+	<!-- 親がログインしている場合（子供登録） -->
+	<div th:if="${loginUser != null and loginUser.role == 'parent'}"class="form-container">
+		<form th:action="@{/user/add/child}" method="post" th:object="${registerForm}" >
+			<table>
+				<input type="hidden" th:field="*{role}" value="child">
 
-    </table>
+				<tr>
+					<th>ユーザー名</th>
+					<td><input type="text" th:field="*{name}"></td>
+				</tr>
+				<tr>
+					<th>メール</th>
+					<td><input type="text" th:field="*{email}"></td>
+				</tr>
+				<tr>
+					<th>パスワード</th>
+					<td><input type="password" th:field="*{password}"></td>
+				</tr>
+				<tr>
+					<th>パスワード再入力</th>
+					<td><input type="password" th:field="*{passwordConfirm}"></td>
+				</tr>
+			</table>
+			<button>登録</button>
+		</form>
+	</div>
 
-    <button>登録</button>
-</form>
-
-<div th:if="${error}" style="color:red;">
-    [[${error}]]
-</div>
+	<!-- エラー表示 -->
+	<div th:if="${errors}" style="color:red;">
+		<ul>
+			<li th:each="err : ${errors}" th:text="${err.defaultMessage}"></li>
+		</ul>
+	</div>
 
 </body>
+
 </html>

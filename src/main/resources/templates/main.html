@@ -1,12 +1,78 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <meta charset="UTF-8">
+    <title>タスク詳細 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-
 <body>
 
-</body>
+<header th:replace="~{header}"></header>
 
+<main>
+    <div class="page-header">
+        <h2>タスク詳細</h2>
+        <a href="/main" class="btn btn-dark">← 一覧に戻る</a>
+    </div>
+
+    <div class="form-container">
+
+        <div class="form-group">
+            <label>タイトル</label>
+            <p th:text="${task.title}" style="font-weight:700; font-size:1.1rem;"></p>
+        </div>
+
+        <div class="form-group">
+            <label>カテゴリ</label>
+            <p th:text="${task.categoryId}"></p>
+        </div>
+
+        <div class="form-group">
+            <label>優先度</label>
+            <p th:text="${task.pointValue == 1} ? '低' : (task.pointValue == 2 ? '中' : '高')"></p>
+        </div>
+
+        <div class="form-group">
+            <label>締め切り</label>
+            <p th:text="${task.dueDate} ?: '未設定'"></p>
+        </div>
+
+        <div class="form-group">
+            <label>説明</label>
+            <p th:text="${task.description} ?: '説明なし'"></p>
+        </div>
+
+        <div class="form-group">
+            <label>ステータス</label>
+            <span class="badge"
+                  th:classappend="'badge-' + ${task.status}"
+                  th:text="${task.status}">
+            </span>
+        </div>
+
+        <div class="form-actions">
+            <form th:action="@{/tasks/done/{id}(id=${task.id})}" method="post"
+                  th:if="${task.status == 'pending'}">
+                <button type="submit" class="btn btn-success" style="font-size:1.1rem;">
+                    🎉 達成！
+                </button>
+            </form>
+
+            <span th:if="${task.status == 'done'}" class="badge badge-done"
+                  style="font-size:1rem; padding:0.6rem 1.2rem;">
+                ✓ 承認待ち
+            </span>
+
+            <span th:if="${task.status == 'approved'}" class="badge badge-approved"
+                  style="font-size:1rem; padding:0.6rem 1.2rem;">
+                ✓ 承認済み
+            </span>
+
+            <a href="/main" class="btn btn-dark">戻る</a>
+        </div>
+
+    </div>
+</main>
+
+</body>
 </html>

@@ -1,12 +1,64 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <meta charset="UTF-8">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-
 <body>
 
-</body>
+<header th:replace="~{header}"></header>
 
+<main>
+    <div class="page-header">
+        <h2>タスク一覧</h2>
+        <a href="/tasks/add" class="btn btn-primary">＋ 新規タスク作成</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info">
+        タスクがまだありません。新規タスクを作成してください！
+    </div>
+
+    <div class="task-list">
+        <div th:each="task : ${tasks}"
+             th:classappend="${task.status == 'done' or task.status == 'approved'} ? 'done' : ''"
+             class="task-item">
+
+            <div class="task-check"
+                 th:classappend="${task.status == 'approved'} ? 'checked' : ''">
+                <span th:if="${task.status == 'approved'}">✓</span>
+            </div>
+
+            <div style="flex:1">
+                <div class="task-title" th:text="${task.title}"></div>
+                <div style="margin-top:0.3rem; display:flex; gap:0.5rem; align-items:center;">
+                    <span class="badge"
+                          th:classappend="'badge-' + ${task.status}"
+                          th:text="${task.status}">
+                    </span>
+                    <span th:if="${task.dueDate}" style="font-size:0.8rem; color:#888;">
+                        📅 <span th:text="${task.dueDate}"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="task-points" th:text="${task.pointValue} + 'pt'"></div>
+
+			<div class="task-actions">
+			    <a th:href="@{/tasks/edit/{id}(id=${task.id})}" class="btn btn-info btn-sm">編集</a>
+
+			    <form th:action="@{/tasks/delete/{id}(id=${task.id})}" method="post" style="display:inline;">
+			        <button type="submit" class="btn btn-danger btn-sm"
+			                onclick="return confirm('本当に削除しますか？');">
+			            削除
+			        </button>
+			    </form>
+			</div>
+
+
+        </div>
+    </div>
+</main>
+
+</body>
 </html>
