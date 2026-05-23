@@ -10,4 +10,5 @@ public interface TasksRepository extends JpaRepository<Task, Integer> {
 	List<Task> findByFamilyId(Integer familyId);
 	List<Task> findByCategoryId(Integer categoryId);
 	List<Task> findByAssignedTo(Integer assignedTo);
+	List<Task> findByFamilyIdAndCategoryId(Integer familyId, Integer categoryId);
 }

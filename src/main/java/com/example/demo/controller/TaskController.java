@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -13,9 +15,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
 import com.example.demo.data.TaskForm;
+import com.example.demo.entity.Category;
 import com.example.demo.entity.Task;
 import com.example.demo.entity.User;
 import com.example.demo.repository.CategoryRepository;
@@ -36,31 +40,53 @@ public class TaskController {
 	private UserRepository userRepo;
 	
 	@GetMapping("/tasks")
-	public String index(Model model) {
+	public String index(
+	        @RequestParam(required = false) Integer categoryId,
+	        Model model,
+	        HttpSession session) {
 
 	    User loginUser = (User) session.getAttribute("loginUser");
-	    if (loginUser == null) {
-	        return "redirect:/login";
+	    if (loginUser == null) return "redirect:/login";
+
+	    // カテゴリフィルター
+	    List<Task> tasks;
+	    if (categoryId != null) {
+	        tasks = taskRepo.findByFamilyIdAndCategoryId(loginUser.getFamilyId(), categoryId);
+	    } else {
+	        tasks = taskRepo.findByFamilyId(loginUser.getFamilyId());
 	    }
-	    
-	    List<Task> tasks = taskRepo.findByFamilyId(loginUser.getFamilyId());		
-		model.addAttribute("tasks", tasks);
-		
-		return "tasks";
+
+	    // カテゴリ名をMapで渡す（id → name）
+	    List<Category> categories = categoryRepo.findAll();
+	    Map<Integer, String> categoryMap = categories.stream()
+	            .collect(Collectors.toMap(Category::getId, Category::getName));
+
+	    model.addAttribute("tasks", tasks);
+	    model.addAttribute("categories", categories);
+	    model.addAttribute("categoryMap", categoryMap);
+	    model.addAttribute("selectedCategory", categoryId);
+	    model.addAttribute("loginUser", loginUser);
+
+	    return "tasks";
 	}
 	
 	@GetMapping("/main")
-	public String main(Model model) {
+	public String main(Model model, HttpSession session) {
 	    User loginUser = (User) session.getAttribute("loginUser");
-	    if (loginUser == null) {
-	        return "redirect:/login";
-	    }
+	    if (loginUser == null) return "redirect:/login";
 
 	    List<Task> tasks = taskRepo.findByAssignedTo(loginUser.getId());
-
 	    model.addAttribute("tasks", tasks);
 	    model.addAttribute("loginUser", loginUser);
 	    return "main";
+	}
+	
+	@GetMapping("/main/{id}")
+	public String taskDetail(@PathVariable Integer id, Model model) {
+	    Task task = taskRepo.findById(id)
+	            .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+	    model.addAttribute("task", task);
+	    return "taskDetail";
 	}
 	
 	@GetMapping("tasks/add")

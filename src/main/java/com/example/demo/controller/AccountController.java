@@ -91,11 +91,15 @@ public class AccountController {
 	}
 	
     //新規登録
-    @GetMapping("/user/new")
-    public String registerForm(Model model) {
-        model.addAttribute("registerForm", new RegisterForm());
-        return "RegisterForm";
-    }
+	@GetMapping("/user/new")
+	public String registerform(Model model, HttpSession session) {
+	    model.addAttribute("registerForm", new RegisterForm());
+
+	    User loginUser = (User) session.getAttribute("loginUser");
+	    model.addAttribute("loginUser", loginUser); // ← 追加
+
+	    return "RegisterForm";
+	}
     
     @GetMapping("/user/new/child")
     public String registerFormChild(
