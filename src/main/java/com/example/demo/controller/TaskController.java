@@ -204,7 +204,7 @@ public class TaskController {
 				.orElseThrow(() -> new RuntimeException("Task not found"));
 
 		if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
-			throw new RuntimeException("You cannot delete this task");
+			throw new RuntimeException("タスクが削除できませんでした");
 		}
 
 		taskRepo.delete(task);
