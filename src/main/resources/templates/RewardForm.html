@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ごほうび - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+
+<body>
+
+<header th:replace="~{header}"></header>
+
+<main>
+    <div class="page-header">
+        <h2 th:text="${rewardForm.id != null} ? 'ごほうび編集' : 'ごほうび作成'"></h2>
+        <a href="/rewards" class="btn btn-dark">← 一覧に戻る</a>
+    </div>
+
+    <form th:action="${rewardForm.id != null} ? @{/rewards/edit/{id}(id=${rewardForm.id})} : @{/rewards/create}"
+          method="post"
+          th:object="${rewardForm}"
+          class="form-container">
+
+        <input type="hidden" th:field="*{id}">
+
+        <!-- ごほうび名 -->
+        <div class="form-group">
+            <label>ごほうび名</label>
+            <input type="text" th:field="*{name}" placeholder="ごほうび名を入力">
+            <div th:if="${#fields.hasErrors('name')}" class="alert alert-error" style="margin-top:0.4rem;">
+                <span th:errors="*{name}"></span>
+            </div>
+        </div>
+
+        <!-- 必要ポイント -->
+        <div class="form-group">
+            <label>必要ポイント</label>
+            <input type="number" th:field="*{pointCost}" placeholder="例: 10">
+            <div th:if="${#fields.hasErrors('pointCost')}" class="alert alert-error" style="margin-top:0.4rem;">
+                <span th:errors="*{pointCost}"></span>
+            </div>
+        </div>
+
+        <!-- 公開設定 -->
+        <div class="form-group">
+            <label>公開設定</label>
+            <select th:field="*{availability}">
+                <option value="">選択してください</option>
+                <option value="public">公開</option>
+                <option value="private">非公開</option>
+            </select>
+            <div th:if="${#fields.hasErrors('availability')}" class="alert alert-error" style="margin-top:0.4rem;">
+                <span th:errors="*{availability}"></span>
+            </div>
+        </div>
+
+        <!-- ステータス -->
+        <div class="form-group">
+            <label>ステータス</label>
+            <select th:field="*{status}">
+                <option value="">選択してください</option>
+                <option value="available">交換可能</option>
+                <option value="claimed">承認待ち</option>
+                <option value="approved">効果中</option>
+                <option value="rejected">却下</option>
+            </select>
+            <div th:if="${#fields.hasErrors('status')}" class="alert alert-error" style="margin-top:0.4rem;">
+                <span th:errors="*{status}"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"
+                    th:text="${rewardForm.id != null} ? '更新' : '登録'"></button>
+            <a href="/rewards" class="btn btn-dark">キャンセル</a>
+        </div>
+
+    </form>
+</main>
+
+</body>
+
+</html>

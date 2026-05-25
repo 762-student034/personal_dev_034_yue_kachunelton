@@ -47,14 +47,14 @@
 			<!-- 優先度 -->
 			<div class="form-group">
 				<label>優先度</label>
-				<select th:field="*{pointValue}">
+				<select th:field="*{priority}">
 					<option value="">選択してください</option>
-					<option value="1">低</option>
-					<option value="2">中</option>
-					<option value="3">高</option>
+					<option value="low">低</option>
+					<option value="medium">中</option>
+					<option value="high">高</option>
 				</select>
-				<div th:if="${#fields.hasErrors('pointValue')}" class="alert alert-error" style="margin-top:0.4rem;">
-					<span th:errors="*{pointValue}"></span>
+				<div th:if="${#fields.hasErrors('priority')}" class="alert alert-error" style="margin-top:0.4rem;">
+					<span th:errors="*{priority}"></span>
 				</div>
 			</div>
 

@@ -53,38 +53,29 @@ public class AccountController {
 	public String login(
 	        @Valid @ModelAttribute("loginForm") LoginForm form,
 	        BindingResult result,
-	        @ModelAttribute("loginUser") User loginUser, 
-	        Model model,
-	        HttpSession session
+	        @ModelAttribute("loginUser") User loginUser,
+	        Model model
 	) {
+	    if (result.hasErrors()) {
+	        return "login";
+	    }
+
 	    User user = userRepo.findByEmail(form.getEmail());
 
-	    User child = null;
-	    if (user != null) {
-	        child = userRepo.findByFamilyIdAndRole(user.getFamilyId(), "child");
-	    }
-
-	    if (user == null) {
+	    if (user == null || !passwordEncoder.matches(form.getPassword(), user.getPasswordHash())) {
 	        model.addAttribute("error", "ユーザー名またはパスワードが違います");
 	        return "login";
 	    }
 
-	    if (!passwordEncoder.matches(form.getPassword(), user.getPasswordHash())) {
-	        model.addAttribute("error", "ユーザー名またはパスワードが違います");
-	        return "login";
-	    }
-
-	    loginUser.setName(user.getName());
 	    loginUser.setId(user.getId());
+	    loginUser.setName(user.getName());
 	    loginUser.setFamilyId(user.getFamilyId());
 	    loginUser.setRole(user.getRole());
 	    loginUser.setTotalPoints(user.getTotalPoints());
 
 	    if ("parent".equals(user.getRole())) {
-	        if (child == null) {
-	            return "redirect:/user/new/child";
-	        }
-	        return "redirect:/tasks";
+	        boolean hasChild = userRepo.existsByFamilyIdAndRole(user.getFamilyId(), "child");
+	        return hasChild ? "redirect:/tasks" : "redirect:/user/new/child";
 	    }
 
 	    return "redirect:/main";
@@ -191,7 +182,7 @@ public class AccountController {
         child.setEmail(form.getEmail());
         child.setPasswordHash(hashedPassword);
         child.setRole("child");
-        child.setFamilyId(loginUser.getFamilyId()); // 親のfamily_id
+        child.setFamilyId(loginUser.getFamilyId());
         child.setTotalPoints(0);
 
         userRepo.save(child);

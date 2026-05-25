@@ -26,7 +26,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash", nullable = false, updatable = false)
     private String passwordHash;
 
     @Column(nullable = false)
@@ -34,4 +34,6 @@ public class User {
 
     @Column(name = "total_points")
     private Integer totalPoints;
+
+
 }

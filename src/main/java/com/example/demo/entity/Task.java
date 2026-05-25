@@ -44,5 +44,7 @@ public class Task {
     
     private String status;
     
+    private String priority;
+    
 
 }

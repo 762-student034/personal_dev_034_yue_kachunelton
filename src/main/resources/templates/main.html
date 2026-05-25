@@ -1,50 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
-    <meta charset="UTF-8">
-    <title>メイン - チョアYO</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+	<meta charset="UTF-8">
+	<title>メイン - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/style.css}">
 </head>
+
 <body>
-<header th:replace="~{header}"></header>
-<main style="display: grid; grid-template-columns: 1fr 200px; gap: 1.5rem; align-items: start;">
+	<header th:replace="~{header}"></header>
+	<main style="display: grid; grid-template-columns: 1fr 200px; gap: 1.5rem; align-items: start;">
 
-    <div>
-        <div class="page-header">
-            <h2>本日のタスク</h2>
-            <a href="/tasks" class="btn btn-dark">タスク一覧</a>
-        </div>
+		<div>
+			<div class="page-header">
+				<h2>本日のタスク</h2>
+				<a href="/tasks" class="btn btn-dark">タスク一覧</a>
+			</div>
 
-        <div class="task-list">
-            <a th:each="task : ${tasks}"
-               th:href="@{/main/{id}(id=${task.id})}"
-               class="task-item"
-               th:classappend="${task.status == 'approved'} ? ' done' : ''"
-               style="text-decoration:none; color:inherit;">
-                <div class="task-check" th:classappend="${task.status == 'approved'} ? ' checked' : ''">
-                    <span th:if="${task.status == 'approved'}">✓</span>
-                </div>
-                <div style="flex:1">
-                    <div class="task-title" th:text="${task.title}"></div>
-                </div>
-                <span class="badge" th:classappend="'badge-' + ${task.status}" th:text="${task.status}"></span>
-            </a>
-        </div>
-    </div>
+			<div class="task-list">
+				<a th:each="task : ${tasks}" th:href="@{/main/{id}(id=${task.id})}" class="task-item"
+					th:classappend="${task.status == 'approved'} ? ' done' : ''"
+					style="text-decoration:none; color:inherit;">
+					<div class="task-check" th:classappend="${task.status == 'approved'} ? ' checked' : ''">
+						<span th:if="${task.status == 'approved'}">✓</span>
+					</div>
+					<div style="flex:1">
+						<div class="task-title" th:text="${task.title}"></div>
+					</div>
+					<span class="badge" th:classappend="'badge-' + ${task.status}" th:text="${task.status}"></span>
+					<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority}"></span>
+				</a>
+			</div>
+		</div>
 
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <div class="card" style="text-align: center;">
-            <p style="font-size: 0.8rem; margin-bottom: 0.5rem;">所持ポイント</p>
-            <div style="font-size: 2.5rem; font-weight: 700; color: var(--orange);"
-                 th:text="${loginUser.totalPoints}">0</div>
-            <p style="font-size: 0.9rem;">PT</p>
-        </div>
+		<div style="display: flex; flex-direction: column; gap: 1rem;">
+			<div class="card" style="text-align: center;">
+				<p style="font-size: 0.8rem; margin-bottom: 0.5rem;">所持ポイント</p>
+				<div style="font-size: 2.5rem; font-weight: 700; color: var(--orange);"
+					th:text="${loginUser.totalPoints}">0</div>
+				<p style="font-size: 0.9rem;">PT</p>
+			</div>
 
-        <a href="/rewards" class="btn btn-reward" style="text-align:center;">
-            リワード交換
-        </a>
-    </div>
+			<a href="/rewards" class="btn btn-reward" style="text-align:center;">
+				リワード交換
+			</a>
+		</div>
 
-</main>
+	</main>
 </body>
+
 </html>

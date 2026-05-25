@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>承認待ちタスク - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/style.css}">
+</head>
+
+<body>
+
+	<header th:replace="~{header}"></header>
+
+	<main>
+		<div class="page-header">
+			<h2>承認待ちタスク</h2>
+			<a href="/tasks" class="btn btn-dark">← タスク一覧へ戻る</a>
+		</div>
+
+		<!-- タスクがない場合 -->
+		<div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info">
+			承認待ちのタスクはありません。
+		</div>
+
+		<!-- タスク一覧 -->
+		<div class="task-list">
+			<div th:each="task : ${tasks}">
+
+				<!-- ★ Only show tasks with status = 'done' -->
+				<div th:if="${task.status == 'done'}" class="task-item">
+
+					<div class="task-check">
+						<!-- No checkmark yet because it's not approved -->
+					</div>
+
+					<div style="flex:1">
+						<div class="task-title" th:text="${task.title}"></div>
+
+						<div
+							style="margin-top: 0.3rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+							<!-- カテゴリバッジ -->
+							<span style="font-size: 0.75rem; background: var(--color-background-secondary);
+                                     border: 0.5px solid var(--color-border-tertiary);
+                                     padding: 2px 8px; border-radius: 99px;"
+								th:text="${categoryMap[task.categoryId]} ?: '未分類'">
+							</span>
+
+							<!-- ステータス -->
+							<span class="badge badge-done">done</span>
+
+							<!-- 優先度 -->
+							<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority}">
+							</span>
+
+							<!-- 締め切り -->
+							<span th:if="${task.dueDate}"
+								style="font-size: 0.8rem; color: var(--color-text-secondary);">
+								📅 <span th:text="${task.dueDate}"></span>
+							</span>
+						</div>
+					</div>
+
+					<div class="task-points" th:text="${task.pointValue} + 'pt'"></div>
+
+					<!-- 承認ボタン -->
+					<div class="task-actions">
+						<form th:action="@{/tasks/approve/{id}(id=${task.id})}" method="post" style="display:inline;">
+							<button type="submit" class="btn btn-info btn-sm" onclick="return confirm('本当に承認しますか？');">
+								承認
+							</button>
+						</form>
+						<form th:action="@{/tasks/reject/{id}(id=${task.id})}" method="post" style="display:inline;">
+							<button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('本当に却下しますか？');">
+								却下
+							</button>
+						</form>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</main>
+
+</body>
+
+</html>

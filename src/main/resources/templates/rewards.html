@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>ごほうび一覧 - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/style.css}">
+</head>
+
+<body>
+
+	<header th:replace="~{header}"></header>
+
+	<main>
+		<div class="page-header">
+			<h2>ごほうび一覧</h2>
+			<div th:if="${loginUser.role == 'parent'}">
+				<a href="/rewards/new" class="btn btn-primary">＋ ごほうびを追加</a>
+			</div>
+			<div>
+			<a href="/tasks" class="btn btn-dark">← タスク一覧へ戻る</a>
+			</div>
+		</div>
+
+		<!-- ① 交換できるごほうび -->
+		<h3>交換できるごほうび</h3>
+
+		<div th:if="${#lists.isEmpty(availableRewards)}" class="alert alert-info">
+			ごほうびが登録されていません。
+		</div>
+
+		<div class="task-list">
+			<div th:each="reward : ${availableRewards}" class="task-item">
+				<div style="flex:1">
+					<div class="task-title" th:text="${reward.name}"></div>
+					<div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+						<span class="badge badge-approved">交換可能</span>
+						<span style="font-size:0.8rem; color:var(--text-sub);">
+							🔸 必要ポイント: <span th:text="${reward.pointCost}"></span> pt
+						</span>
+					</div>
+				</div>
+
+				<div class="task-actions">
+					<!-- 子ども：交換ボタン -->
+					<div th:if="${loginUser.role == 'child'}">
+						<form th:action="@{/rewards/claim/{id}(id=${reward.id})}" method="post">
+							<button type="submit" class="btn btn-primary btn-sm"
+								onclick="return confirm('このごほうびを交換しますか？');">
+								交換する
+							</button>
+						</form>
+					</div>
+					<!-- 親：編集・削除ボタン -->
+					<div th:if="${loginUser.role == 'parent'}">
+						<a th:href="@{/rewards/edit/{id}(id=${reward.id})}" class="btn btn-info btn-sm">編集</a>
+						<form th:action="@{/rewards/delete/{id}(id=${reward.id})}" method="post"
+							style="display:inline;">
+							<button type="submit" class="btn btn-danger btn-sm"
+								onclick="return confirm('削除しますか？');">削除</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+
+		<!-- ② 効果中のごほうび -->
+		<h3 style="margin-top:2rem;">効果中のごほうび</h3>
+
+		<div th:if="${#lists.isEmpty(approvedRewards)}" class="alert alert-info">
+			効果中のごほうびはありません。
+		</div>
+
+		<div class="task-list">
+			<div th:each="reward : ${approvedRewards}" class="task-item">
+				<div style="flex:1">
+					<div class="task-title" th:text="${reward.name}"></div>
+
+					<div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+						<span class="badge badge-approved">効果中</span>
+
+						<span style="font-size:0.8rem; color:var(--text-sub);">
+							🔸 必要ポイント: <span th:text="${reward.pointCost}"></span> pt
+						</span>
+					</div>
+				</div>
+
+				<!-- 親だけ「完了」ボタンを表示 -->
+				<div class="task-actions" th:if="${loginUser.role == 'parent'}">
+					<form th:action="@{/rewards/complete/{id}(id=${reward.id})}" method="post" style="display:inline;">
+						<button type="submit" class="btn btn-success btn-sm"
+							onclick="return confirm('このごほうびを完了にしますか？');">
+							完了
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- ③ 承認待ちのごほうび -->
+		<h3 style="margin-top:2rem;">承認待ちのごほうび</h3>
+
+		<div th:if="${#lists.isEmpty(claimedRewards)}" class="alert alert-info">
+			承認待ちのごほうびはありません。
+		</div>
+
+		<div class="task-list">
+			<div th:each="reward : ${claimedRewards}" class="task-item">
+				<div style="flex:1">
+					<div class="task-title" th:text="${reward.name}"></div>
+					<div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+						<span class="badge badge-pending">承認待ち</span>
+						<span style="font-size:0.8rem; color:var(--text-sub);">
+							🔸 必要ポイント: <span th:text="${reward.pointCost}"></span> pt
+						</span>
+					</div>
+				</div>
+
+				<div class="task-actions" th:if="${loginUser.role == 'parent'}">
+					<form th:action="@{/rewards/approve/{id}(id=${reward.id})}" method="post" style="display:inline;">
+						<button type="submit" class="btn btn-success btn-sm"
+							onclick="return confirm('このごほうびを承認しますか？');">
+							承認
+						</button>
+					</form>
+					<form th:action="@{/rewards/reject/{id}(id=${reward.id})}" method="post" style="display:inline;">
+						<button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('このごほうびを却下しますか？');">
+							却下
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+	</main>
+
+</body>
+
+</html>

@@ -11,7 +11,6 @@ import lombok.Data;
 @Data
 public class TaskForm {
 	
-	@NotNull(message= "タスクIDは見つかりませんでした")
 	private Integer id;
 
     @NotBlank(message = "タイトルは必須です")
@@ -24,10 +23,12 @@ public class TaskForm {
     @FutureOrPresent(message = "締め切りは過去に設定できません")
     private Date dueDate;
     
-    @NotNull(message="優先度は必須です")
     private Integer pointValue;
 
     private String description;
+    
+    @NotNull(message="優先度は必須です")
+    private String priority;
 }
 
 
