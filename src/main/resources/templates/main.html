@@ -3,18 +3,24 @@
 
 <head>
 	<meta charset="UTF-8">
-	<title>メイン - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}">
+	<title>タスク一覧 - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
 
 <body>
-	<header th:replace="~{header}"></header>
-	<main style="display: grid; grid-template-columns: 1fr 200px; gap: 1.5rem; align-items: start;">
+
+	<div th:replace="~{header :: header}"></div>
+
+	<main>
 
 		<div>
 			<div class="page-header">
-				<h2>本日のタスク</h2>
+				<h2>きょうのタスク</h2>
 				<a href="/tasks" class="btn btn-dark">タスク一覧</a>
+			</div>
+
+			<div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info">
+				おつかれさまです！タスク全部できました！遊ぼうにいこう！
 			</div>
 
 			<div class="task-list">
@@ -27,8 +33,27 @@
 					<div style="flex:1">
 						<div class="task-title" th:text="${task.title}"></div>
 					</div>
-					<span class="badge" th:classappend="'badge-' + ${task.status}" th:text="${task.status}"></span>
-					<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority}"></span>
+					
+					
+					<span class="badge" th:classappend="|badge-${task.status}|" th:switch="${task.status}">
+						<span th:case="'pending'" th:text="${loginUser.role == 'child'} ? 'みかんりょう' : '未完了'"></span>
+						<span th:case="'done'" th:text="${loginUser.role == 'child'} ? 'しょうにんまち' : '承認待ち'"></span>
+						<span th:case="'approved'" th:text="${loginUser.role == 'child'} ? 'しょうにんずみ' : '承認済み'"></span>
+						<span th:case="'rejected'" th:text="${loginUser.role == 'child'} ? 'きゃっか' : '却下'"></span>
+						<span th:case="*" th:text="${loginUser.role == 'child'} ? 'ふめい' : '不明'"></span>
+					</span>
+
+
+					<span class="badge" th:classappend="|badge-${task.priority}|" th:switch="${task.priority}">
+						<span th:case="'low'" th:text="${loginUser.role == 'child'} ? 'ひくい' : '低'"></span>
+						<span th:case="'medium'" th:text="${loginUser.role == 'child'} ? 'ちゅう' : '中'"></span>
+						<span th:case="'high'" th:text="${loginUser.role == 'child'} ? 'たかい' : '高'"></sppan>
+						<span th:case="*"></span>
+					</span>
+
+
+
+
 				</a>
 			</div>
 		</div>

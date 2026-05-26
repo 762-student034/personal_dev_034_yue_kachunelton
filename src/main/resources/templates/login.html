@@ -2,48 +2,48 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>ログイン - チョアYO</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
 <body>
 
-<header>
-    <div class="logo">チョアYO</div>
-</header>
+<div th:replace="~{header :: header}"></div>
 
 <main>
-    <div class="login-wrapper">
-        <form th:action="@{/login}" method="post" th:object="${loginForm}" class="login-box">
 
-            <div class="logo">チョアYO</div>
-            <p class="subtitle">今日もタスクをこなそう！</p>
+		<div class="login-wrapper">
+			<form th:action="@{/login}" method="post" th:object="${loginForm}" class="login-box">
 
-            <div th:if="${error}" class="alert alert-error">
-                <span th:text="${error}"></span>
-            </div>
+				<div class="logo">チョアYO</div>
+				<p class="subtitle">今日もタスクをこなそう！</p>
 
-            <div class="form-group">
-                <label>メールアドレス</label>
-                <input type="text" th:field="*{email}" placeholder="example@email.com">
-            </div>
+				<div th:if="${error}" class="alert alert-error">
+					<span th:text="${error}"></span>
+				</div>
 
-            <div class="form-group">
-                <label>パスワード</label>
-                <input type="password" th:field="*{password}" placeholder="パスワード">
-            </div>
+				<div class="form-group">
+					<label>メールアドレス</label>
+					<input type="text" name="username" th:field="*{email}" placeholder="メールアドレス">
+				</div>
 
-            <div class="form-actions">
-                <button class="btn btn-primary" style="width:100%">ログイン</button>
-            </div>
+				<div class="form-group">
+					<label>パスワード</label>
+					<input type="password" th:field="*{password}" placeholder="パスワード">
+				</div>
 
-            <p style="margin-top:1.2rem; font-size:0.9rem;">
-                アカウントをお持ちでない方は
-                <a href="/user/new">新規登録はこちら</a>
-            </p>
+				<div class="form-actions">
+					<button class="btn btn-primary" style="width:100%">ログイン</button>
+				</div>
 
-        </form>
-    </div>
-</main>
+				<p style="margin-top:1.2rem; font-size:0.9rem;">
+					アカウントをお持ちでない方は
+					<a href="/user/new">新規登録はこちら</a>
+				</p>
+
+			</form>
+		</div>
+	</main>
 
 </body>
+
 </html>

@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-	<meta charset="UTF-8">
-	<title>承認待ちタスク - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}">
+    <meta charset="UTF-8">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
-
 <body>
 
-	<header th:replace="~{header}"></header>
+<div th:replace="~{header :: header}"></div>
 
-	<main>
+<main>
+
 		<div class="page-header">
 			<h2>承認待ちタスク</h2>
 			<a href="/tasks" class="btn btn-dark">← タスク一覧へ戻る</a>
@@ -49,8 +48,11 @@
 							<span class="badge badge-done">done</span>
 
 							<!-- 優先度 -->
-							<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority}">
+							<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority == 'low' ? '低' :
+							               task.priority == 'medium' ? '中' :
+							               task.priority == 'high' ? '高' : '不明'}">
 							</span>
+
 
 							<!-- 締め切り -->
 							<span th:if="${task.dueDate}"

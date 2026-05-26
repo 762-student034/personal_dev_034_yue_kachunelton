@@ -4,37 +4,46 @@
 <head>
 	<meta charset="UTF-8">
 	<title>タスク一覧 - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}">
+	<link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
 
 <body>
 
-	<header th:replace="~{header}"></header>
+	<div th:replace="~{header :: header}"></div>
 
 	<main>
+
 		<div class="page-header">
 			<h2>タスク一覧</h2>
 
-			<div th:if="${loginUser != null and loginUser.role == 'parent'}" style="display: flex; gap: 0.5rem;">
+			<div th:if="${loginUser != null and loginUser.role == 'parent'}" style="display:flex; gap:0.5rem;">
 				<a href="/tasks/add" class="btn btn-primary">＋ 新規タスク作成</a>
 				<a href="/tasks/approve" class="btn btn-primary">タスク承認</a>
 				<a href="/rewards" class="btn btn-primary">リワード一覧</a>
 			</div>
-			<div th:if="${loginUser != null and loginUser.role == 'child'}" style="display: flex; gap: 0.5rem;">
+			<div th:if="${loginUser != null and loginUser.role == 'child'}" style="display:flex; gap:0.5rem;">
 				<a href="/rewards" class="btn btn-primary">リワード一覧</a>
 			</div>
 		</div>
 
 		<!-- カテゴリフィルター -->
-		<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
-			<a href="/tasks" class="btn btn-sm" th:classappend="${selectedCategory == null} ? ' btn-dark' : ' btn-dark'"
-				style="opacity: ${selectedCategory == null} ? 1 : 0.5;">
-				すべて
+		<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.2rem;">
+
+			<a href="/tasks" class="btn btn-sm"
+				th:classappend="${selectedCategory == null} ? ' btn-dark' : ' btn-info'">
+				<span th:text="${loginUser.role == 'child'} ? 'すべて' : 'すべて'"></span>
 			</a>
 			<a th:each="cat : ${categories}" th:href="@{/tasks(categoryId=${cat.id})}" class="btn btn-sm"
-				th:classappend="${selectedCategory == cat.id} ? ' btn-primary' : ' btn-info'" th:text="${cat.name}">
+				th:classappend="${selectedCategory == cat.id} ? ' btn-dark' : ' btn-info'" th:switch="${cat.name}">
+				<span th:case="'勉強'" th:text="${loginUser.role == 'child'} ? 'べんきょう' : '勉強'"></span>
+				<span th:case="'家事'" th:text="${loginUser.role == 'child'} ? 'かじ' : '家事'"></span>
+				<span th:case="'習い事'" th:text="${loginUser.role == 'child'} ? 'ならいごと' : '習い事'"></span>
+				<span th:case="'未分類'" th:text="${loginUser.role == 'child'} ? 'みぶんるい' : '未分類'"></span>
+				<span th:case="*" th:text="${cat.name}"></span>
 			</a>
+
 		</div>
+
 
 		<!-- タスク一覧 -->
 		<div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info">
@@ -42,36 +51,63 @@
 		</div>
 
 		<div class="task-list">
-			<div th:each="task : ${tasks}" class="task-item"
+			<div th:each="task : ${tasks}" class="task-item" style="cursor: default; pointer-events: none;"
 				th:classappend="${task.status == 'done' or task.status == 'approved'} ? ' done' : ''">
 
-				<div class="task-check" th:classappend="${task.status == 'approved'} ? ' checked' : ''">
-					<span th:if="${task.status == 'approved'}">✓</span>
+				<!-- ステータスアイコン -->
+				<div class="task-check" th:classappend="${task.status == 'approved'} ? ' checked' :
+                                  (${task.status == 'done'} ? ' checked-done' :
+                                  (${task.status == 'rejected'} ? ' checked-rejected' : ''))">
+					<span th:switch="${task.status}">
+						<span th:case="'approved'">✓</span>
+						<span th:case="'done'">⏳</span>
+						<span th:case="'rejected'">✕</span>
+						<span th:case="'pending'"></span>
+					</span>
 				</div>
 
 				<div style="flex:1">
 					<div class="task-title" th:text="${task.title}"></div>
-					<div style="margin-top: 0.3rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-						<!-- カテゴリバッジ -->
-						<span style="font-size: 0.75rem; background: var(--color-background-secondary);
-		                             border: 0.5px solid var(--color-border-tertiary);
-		                             padding: 2px 8px; border-radius: 99px;"
-							th:text="${categoryMap[task.categoryId]} ?: '未分類'">
+					<div style="margin-top:0.3rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+
+						<span class="badge-category" th:switch="${categoryMap[task.categoryId]}">
+							<span th:case="'勉強'" th:text="${loginUser.role == 'child'} ? 'べんきょう' : '勉強'"></span>
+							<span th:case="'家事'" th:text="${loginUser.role == 'child'} ? 'かじ' : '家事'"></span>
+							<span th:case="'習いごと'" th:text="${loginUser.role == 'child'} ? 'ならいごと' : '習いごと'"></span>
+							<span th:case="'未分類'" th:text="${loginUser.role == 'child'} ? 'みぶんるい' : '未分類'"></span>
+							<span th:case="*" th:text="${loginUser.role == 'child'} 
+						                   ? ${categoryMap[task.categoryId]} 
+						                   : ${categoryMap[task.categoryId]}"></span>
 						</span>
-						<span class="badge" th:classappend="'badge-' + ${task.status}" th:text="${task.status}">
+
+						<span class="badge" th:classappend="|badge-${task.status}|" th:switch="${task.status}">
+							<span th:case="'pending'" th:text="${loginUser.role == 'child'} ? 'みかんりょう' : '未完了'"></span>
+							<span th:case="'done'" th:text="${loginUser.role == 'child'} ? 'しょうにんまち' : '承認待ち'"></span>
+							<span th:case="'approved'"
+								th:text="${loginUser.role == 'child'} ? 'しょうにんずみ' : '承認済み'"></span>
+							<span th:case="'rejected'" th:text="${loginUser.role == 'child'} ? 'きゃっか' : '却下'"></span>
+							<span th:case="*" th:text="${loginUser.role == 'child'} ? 'ふめい' : '不明'"></span>
 						</span>
-						<span class="badge" th:classappend="'badge-' + ${task.priority}"
-							th:text="${task.priority}"></span>
-						<span th:if="${task.dueDate}" style="font-size: 0.8rem; color: var(--color-text-secondary);">
-							📅 <span th:text="${task.dueDate}"></span>
-						</span>
+
+
+						<span class="badge" th:classappend="|badge-${task.priority}|" th:switch="${task.priority}">
+							<span th:case="'low'" th:text="${loginUser.role == 'child'} ? 'ひくい' : '低'"></span>
+							<span th:case="'medium'" th:text="${loginUser.role == 'child'} ? 'ちゅう' : '中'"></span>
+							<span th:case="'high'" th:text="${loginUser.role == 'child'} ? 'たかい' : '高'"></sppan>
+								<span th:case="*"></span>
+							</span>
+
+
+
 					</div>
 				</div>
 
 				<div class="task-points" th:text="${task.pointValue} + 'pt'"></div>
 
-				<div class="task-actions">
-					<!--親 ボタン-->
+				<!-- ボタンだけpointer-eventsを戻す -->
+				<div class="task-actions" style="pointer-events: auto;">
+
+					<!-- 親ボタン -->
 					<div th:if="${loginUser != null and loginUser.role == 'parent'}">
 						<a th:href="@{/tasks/edit/{id}(id=${task.id})}" class="btn btn-info btn-sm">編集</a>
 						<form th:action="@{/tasks/delete/{id}(id=${task.id})}" method="post" style="display:inline;">
@@ -81,11 +117,10 @@
 						</form>
 					</div>
 
-
-					<!--子供達成-->
-					<div th:if="${loginUser != null 
-						            and loginUser.role == 'child' 
-						            and (task.status == 'pending' or task.status == 'rejected')}">
+					<!-- 子ども達成ボタン -->
+					<div th:if="${loginUser != null
+                              and loginUser.role == 'child'
+                              and (task.status == 'pending' or task.status == 'rejected')}">
 						<form th:action="@{/tasks/done/{id}(id=${task.id})}" method="post" style="display:inline;">
 							<button type="submit" class="btn btn-success btn-sm">達成</button>
 						</form>

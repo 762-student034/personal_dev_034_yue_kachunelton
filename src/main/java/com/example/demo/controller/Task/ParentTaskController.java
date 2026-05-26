@@ -1,0 +1,220 @@
+package com.example.demo.controller.Task;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import jakarta.validation.Valid;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.example.demo.data.TaskForm;
+import com.example.demo.entity.Category;
+import com.example.demo.entity.Task;
+import com.example.demo.entity.User;
+import com.example.demo.model.CustomUserDetails;
+import com.example.demo.repository.CategoryRepository;
+import com.example.demo.repository.TasksRepository;
+import com.example.demo.repository.UserRepository;
+
+@Controller
+@PreAuthorize("hasRole('PARENT')")
+public class ParentTaskController {
+
+    @Autowired
+    private TasksRepository taskRepo;
+    @Autowired
+    private CategoryRepository categoryRepo;
+    @Autowired
+    private UserRepository userRepo;
+
+    @GetMapping("/tasks/add")
+    public String addTask(Model model) {
+        model.addAttribute("taskForm", new TaskForm());
+        model.addAttribute("categories", categoryRepo.findAll());
+        return "taskForm";
+    }
+
+    @PostMapping("/tasks")
+    public String create(
+            @Valid @ModelAttribute("taskForm") TaskForm form,
+            BindingResult result,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
+
+        User loginUser = userDetails.getUser();
+
+        if (result.hasErrors()) {
+            model.addAttribute("categories", categoryRepo.findAll());
+            return "taskForm";
+        }
+
+        User child = userRepo.findByFamilyIdAndRole(loginUser.getFamilyId(), "child");
+
+        Task task = new Task();
+        task.setFamilyId(loginUser.getFamilyId());
+        task.setCategoryId(form.getCategoryId());
+        task.setAssignedTo(child.getId());
+        task.setCreatedBy(loginUser.getId());
+        task.setTitle(form.getTitle());
+        task.setDescription(form.getDescription());
+        task.setDueDate(form.getDueDate());
+        task.setPriority(form.getPriority());
+        task.setStatus("pending");
+
+        switch (form.getPriority()) {
+            case "low" -> task.setPointValue(1);
+            case "medium" -> task.setPointValue(2);
+            case "high" -> task.setPointValue(3);
+            default -> task.setPointValue(1);
+        }
+
+        taskRepo.save(task);
+        return "redirect:/tasks";
+    }
+
+    @GetMapping("/tasks/edit/{id}")
+    public String editTask(
+            @PathVariable Integer id,
+            Model model) {
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+
+        TaskForm form = new TaskForm();
+        form.setId(task.getId());
+        form.setTitle(task.getTitle());
+        form.setDescription(task.getDescription());
+        form.setDueDate(task.getDueDate());
+        form.setPriority(task.getPriority());
+        form.setCategoryId(task.getCategoryId());
+        form.setPointValue(task.getPointValue());
+
+        model.addAttribute("taskForm", form);
+        model.addAttribute("categories", categoryRepo.findAll());
+
+        return "taskForm";
+    }
+
+    @PostMapping("/tasks/edit/{id}")
+    public String edit(
+            @PathVariable Integer id,
+            @Valid @ModelAttribute("taskForm") TaskForm form,
+            BindingResult result,
+            Model model) {
+
+        if (result.hasErrors()) {
+            model.addAttribute("categories", categoryRepo.findAll());
+            return "taskForm";
+        }
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+
+        task.setCategoryId(form.getCategoryId());
+        task.setTitle(form.getTitle());
+        task.setPriority(form.getPriority());
+        task.setDescription(form.getDescription());
+        task.setDueDate(form.getDueDate());
+
+        switch (form.getPriority()) {
+            case "low" -> task.setPointValue(1);
+            case "medium" -> task.setPointValue(2);
+            case "high" -> task.setPointValue(3);
+            default -> task.setPointValue(1);
+        }
+
+        taskRepo.save(task);
+        return "redirect:/tasks";
+    }
+
+    @PostMapping("/tasks/delete/{id}")
+    public String delete(
+            @PathVariable Integer id,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        User loginUser = userDetails.getUser();
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
+            throw new AccessDeniedException("タスクが削除できませんでした");
+        }
+
+        taskRepo.delete(task);
+        return "redirect:/tasks";
+    }
+
+    @GetMapping("/tasks/approve")
+    public String transition(
+            @RequestParam(required = false) Integer categoryId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
+
+        User loginUser = userDetails.getUser();
+
+        List<Task> tasks = (categoryId != null)
+                ? taskRepo.findByStatusAndFamilyIdAndCategoryId("done", loginUser.getFamilyId(), categoryId)
+                : taskRepo.findByStatusAndFamilyId("done", loginUser.getFamilyId());
+
+        List<Category> categories = categoryRepo.findAll();
+        Map<Integer, String> categoryMap = categories.stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName));
+
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("categories", categories);
+        model.addAttribute("categoryMap", categoryMap);
+        model.addAttribute("selectedCategory", categoryId);
+
+        return "approval";
+    }
+
+    @PostMapping("/tasks/approve/{id}")
+    public String approve(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Integer id) {
+
+        User loginUser = userDetails.getUser();
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+
+        if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
+            throw new AccessDeniedException("他の家族のタスクは承認できません");
+        }
+
+        User child = userRepo.findByFamilyIdAndRole(loginUser.getFamilyId(), "child");
+
+        task.setStatus("approved");
+        child.setTotalPoints(child.getTotalPoints() + task.getPointValue());
+
+        taskRepo.save(task);
+        userRepo.save(child);
+
+        return "redirect:/tasks/approve";
+    }
+
+    @PostMapping("/tasks/reject/{id}")
+    public String reject(@PathVariable Integer id) {
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+
+        task.setStatus("rejected");
+        taskRepo.save(task);
+
+        return "redirect:/tasks/approve";
+    }
+}

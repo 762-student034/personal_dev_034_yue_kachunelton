@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-	<meta charset="UTF-8">
-	<title>ごほうび一覧 - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}">
+    <meta charset="UTF-8">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
-
 <body>
 
-	<header th:replace="~{header}"></header>
+<div th:replace="~{header :: header}"></div>
 
-	<main>
+<main>
+
 		<div class="page-header">
 			<h2>ごほうび一覧</h2>
 			<div th:if="${loginUser.role == 'parent'}">

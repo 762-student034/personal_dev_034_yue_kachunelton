@@ -79,6 +79,7 @@ header {
   top: 0;
   z-index: 100;
   box-shadow: var(--shadow-md);
+  gap: 1rem;        /* ← ロゴとnavの間隔 */
 }
 
 header .logo {
@@ -86,12 +87,15 @@ header .logo {
   font-size: 1.8rem;
   color: var(--yellow);
   letter-spacing: 1px;
+  flex-shrink: 0;   /* ← ロゴが縮まないように */
 }
 
 header nav {
   display: flex;
-  gap: 1rem;
   align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;   /* ← navが縮まないように */
+  flex-wrap: nowrap; /* ← 折り返しさせない */
 }
 
 header nav a {
@@ -100,10 +104,96 @@ header nav a {
   padding: 0.4rem 1rem;
   border-radius: var(--radius-xl);
   transition: background 0.2s;
+  white-space: nowrap; /* ← テキストが折り返さないように */
 }
 
 header nav a:hover {
   background: rgba(255,255,255,0.15);
+  text-decoration: none;
+}
+
+/* ── ヘッダーアバター ── */
+.header-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.header-avatar.parent { background: #3C3489; color: #CECBF6; }
+.header-avatar.child  { background: #06D6A0; color: white; }
+
+/* ── ヘッダーユーザー情報 ── */
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;   /* ← 縮まないように */
+}
+
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-user-name {
+  font-size: 13px;
+  color: white;
+  white-space: nowrap; /* ← 折り返しさせない */
+}
+
+.header-user-role {
+  font-size: 11px;
+  color: #AFA9EC;
+}
+
+.header-user-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  padding: 0.3rem 0.8rem;
+  border-radius: 99px;
+  height: 36px;
+  white-space: nowrap; /* ← 折り返しさせない */
+}
+
+/* ── ポイントバッジ（ヘッダー用） ── */
+.header-points {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellow);
+  padding: 0.3rem 0.9rem;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  height: 36px;
+  white-space: nowrap; /* ← 折り返しさせない */
+  flex-shrink: 0;
+}
+
+/* ── ログアウトリンク ── */
+.header-logout {
+  font-size: 13px;
+  color: var(--pink) !important;
+  padding: 0.4rem 1rem;
+  border-radius: 99px;
+  background: rgba(255,107,157,0.15);
+  text-decoration: none;
+  transition: background 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-logout:hover {
+  background: rgba(255,107,157,0.28);
   text-decoration: none;
 }
 
@@ -413,24 +503,9 @@ main {
   box-shadow: var(--shadow-lg);
 }
 
-.reward-card .reward-icon {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.reward-card .reward-name {
-  font-weight: 700;
-  font-size: 0.95rem;
-  margin-bottom: 0.4rem;
-  color: var(--navy);
-}
-
-.reward-card .reward-cost {
-  font-family: var(--font-display);
-  color: var(--orange);
-  font-size: 1.1rem;
-  margin-bottom: 1rem;
-}
+.reward-card .reward-icon  { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.reward-card .reward-name  { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--navy); }
+.reward-card .reward-cost  { font-family: var(--font-display); color: var(--orange); font-size: 1.1rem; margin-bottom: 1rem; }
 
 /* ── ストリーク表示 ── */
 .streak-badge {
@@ -458,11 +533,9 @@ main {
   margin-bottom: 1.5rem;
 }
 
-.page-header h2 {
-  color: var(--navy);
-}
+.page-header h2 { color: var(--navy); }
 
-/* ── テーブル（承認一覧など） ── */
+/* ── テーブル ── */
 table {
   width: 100%;
   border-collapse: separate;
@@ -489,11 +562,7 @@ tbody tr {
 
 tbody tr:hover { transform: scale(1.01); }
 
-tbody td {
-  padding: 0.9rem 1rem;
-  font-size: 0.9rem;
-}
-
+tbody td { padding: 0.9rem 1rem; font-size: 0.9rem; }
 tbody td:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 tbody td:last-child  { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 
@@ -510,10 +579,9 @@ tbody td:last-child  { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .badge-done     { background: #D1ECF1; color: #0C5460; }
 .badge-approved { background: #D4EDDA; color: #155724; }
 .badge-rejected { background: #F8D7DA; color: #721C24; }
-
-.badge-low    { background: #E6F1FB; color: #185FA5; }
-.badge-medium { background: #FAEEDA; color: #854F0B; }
-.badge-high   { background: #FCEBEB; color: #A32D2D; }
+.badge-low      { background: #E6F1FB; color: #185FA5; }
+.badge-medium   { background: #FAEEDA; color: #854F0B; }
+.badge-high     { background: #FCEBEB; color: #A32D2D; }
 
 /* ── ログイン画面 ── */
 .login-wrapper {
@@ -544,18 +612,8 @@ tbody td:last-child  { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
   background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink), var(--green), var(--blue));
 }
 
-.login-box .logo {
-  font-family: var(--font-display);
-  font-size: 2.8rem;
-  color: var(--navy);
-  margin-bottom: 0.3rem;
-}
-
-.login-box .subtitle {
-  font-size: 0.9rem;
-  color: var(--text-sub);
-  margin-bottom: 2rem;
-}
+.login-box .logo     { font-family: var(--font-display); font-size: 2.8rem; color: var(--navy); margin-bottom: 0.3rem; }
+.login-box .subtitle { font-size: 0.9rem; color: var(--text-sub); margin-bottom: 2rem; }
 
 /* ── フッター ── */
 footer {
@@ -582,33 +640,30 @@ footer {
 .pop { animation: pop 0.3s ease; }
 
 /* ── エラー ── */
-.error {
-  padding: 5px;
-  color: red;
-}
+.error { padding: 5px; color: red; }
 
 /* ── レスポンシブ ── */
 @media (max-width: 768px) {
   main { padding: 1rem; }
 
-  header { padding: 0 1rem; }
+  header { padding: 0 1rem; height: auto; min-height: 64px; flex-wrap: wrap; padding-top: 0.5rem; padding-bottom: 0.5rem; }
   header .logo { font-size: 1.5rem; }
+  header nav { gap: 0.5rem; flex-wrap: wrap; }
   header nav a { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 
-  .page-header { flex-direction: column; align-items: flex-start; }
+  .header-user-name { font-size: 12px; }
+  .header-points    { font-size: 12px; padding: 0.2rem 0.7rem; }
+  .header-logout    { font-size: 12px; padding: 0.3rem 0.7rem; }
 
+  .page-header { flex-direction: column; align-items: flex-start; }
   .task-item { flex-wrap: wrap; }
   .task-actions { width: 100%; justify-content: flex-end; }
-
   .reward-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-
   .form-container { padding: 1.5rem 1rem; }
   .form-actions { flex-direction: column; }
   .form-actions .btn { width: 100%; }
-
   table { font-size: 0.82rem; }
   thead th, tbody td { padding: 0.7rem 0.6rem; }
-
   .user-bar { flex-wrap: wrap; gap: 0.5rem; }
 }
 
@@ -617,4 +672,27 @@ footer {
   .btn { font-size: 0.85rem; padding: 0.55rem 1.1rem; }
   .login-box { padding: 2rem 1.2rem; }
   .login-box .logo { font-size: 2.2rem; }
+}
+
+/* ── タスクチェックアイコン追加分 ── */
+.task-check.checked-done {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--navy);
+}
+
+.task-check.checked-rejected {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: white;
+}
+
+/* ── カテゴリバッジ ── */
+.badge-category {
+  font-size: 0.75rem;
+  background: var(--gray);
+  color: var(--text-sub);
+  border: 1px solid #E5E7EB;
+  padding: 2px 8px;
+  border-radius: 99px;
 }

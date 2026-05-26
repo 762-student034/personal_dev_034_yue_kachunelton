@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}" media="all">
+</head>
+<body>
+
+<div th:replace="~{header :: header}"></div>
+
+<main>
+
+		<div class="page-header">
+			<h2>タスク詳細</h2>
+			<a href="/tasks" class="btn btn-dark">← 一覧に戻る</a>
+		</div>
+
+		<div class="form-container">
+
+			<!-- タイトル -->
+			<div class="form-group">
+				<label>タイトル</label>
+				<p class="detail-text" th:text="${task.title}"></p>
+			</div>
+
+			<!-- カテゴリ -->
+			<div class="form-group">
+				<label>カテゴリ</label>
+				<p class="detail-text" th:text="${categoryMap[task.categoryId]}"></p>
+			</div>
+
+			<!-- 優先度 -->
+			<div class="form-group">
+				<label>優先度</label>
+				<p class="detail-text" th:text="${task.priority == 'low' ? '低' :
+										          task.priority == 'medium' ? '中' :
+										          task.priority == 'high' ? '高' : '不明'}"></p>
+			</div>
+
+			<!-- 締め切り -->
+			<div class="form-group">
+				<label>締め切り</label>
+				<p class="detail-text" th:text="${task.dueDate}"></p>
+			</div>
+
+			<!-- 説明 -->
+			<div class="form-group">
+				<label>説明</label>
+				<p class="detail-text" th:text="${task.description}"></p>
+			</div>
+
+			<div style="display: flex; gap: 0.5rem; align-items: center;">
+			    <div th:if="${loginUser != null 
+			                 and loginUser.role == 'child' 
+			                 and (task.status == 'pending' or task.status == 'rejected')}">
+			        <form th:action="@{/tasks/done/{id}(id=${task.id})}" method="post" style="display:inline;">
+			            <button type="submit" class="btn btn-success btn-sm">達成</button>
+			        </form>
+			    </div>
+			    <a href="/tasks" class="btn btn-dark btn-sm">戻る</a>
+			</div>
+
+		</div>
+	</main>
+
+</body>
+
+</html>

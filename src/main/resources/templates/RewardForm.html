@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <title>ごほうび - チョアYO</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <title>タスク一覧 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/style.css}" media="all">
 </head>
-
 <body>
 
-<header th:replace="~{header}"></header>
+<div th:replace="~{header :: header}"></div>
 
 <main>
+
     <div class="page-header">
         <h2 th:text="${rewardForm.id != null} ? 'ごほうび編集' : 'ごほうび作成'"></h2>
         <a href="/rewards" class="btn btn-dark">← 一覧に戻る</a>
