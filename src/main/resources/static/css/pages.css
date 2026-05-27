@@ -1,0 +1,137 @@
+/* ── タスク一覧 ── */
+.task-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+  border-left: 5px solid var(--blue);
+  transition: transform 0.15s, box-shadow 0.15s;
+  animation: slideIn 0.3s ease both;
+  cursor: default;
+}
+
+.task-item:hover       { transform: translateX(4px); box-shadow: var(--shadow-md); }
+.task-item.morning     { border-left-color: var(--yellow); }
+.task-item.afternoon   { border-left-color: var(--orange); }
+.task-item.night       { border-left-color: var(--purple); }
+.task-item.done        { opacity: 0.6; }
+.task-item.done .task-title { text-decoration: line-through; }
+
+.task-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.task-check.checked          { background: var(--green);  border-color: var(--green);  color: white; }
+.task-check.checked-done     { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
+.task-check.checked-rejected { background: var(--pink);   border-color: var(--pink);   color: white; }
+
+.task-title   { flex: 1; font-weight: 700; font-size: 0.95rem; }
+.task-points  { font-family: var(--font-display); font-size: 0.9rem; color: var(--orange); white-space: nowrap; }
+.task-actions { display: flex; gap: 0.5rem; pointer-events: auto; }
+
+/* ── リワードカード ── */
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.reward-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  border: 3px solid var(--yellow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.reward-card:hover        { transform: translateY(-4px) rotate(1deg); box-shadow: var(--shadow-lg); }
+.reward-card .reward-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.reward-card .reward-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--navy); }
+.reward-card .reward-cost { font-family: var(--font-display); color: var(--orange); font-size: 1.1rem; margin-bottom: 1rem; }
+
+/* ── ログイン画面 ── */
+.login-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 420px;
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem 2rem;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink), var(--green), var(--blue));
+}
+
+.login-box .logo     { font-family: var(--font-display); font-size: 2.8rem; color: var(--navy); margin-bottom: 0.3rem; }
+.login-box .subtitle { font-size: 0.9rem; color: var(--text-sub); margin-bottom: 2rem; }
+
+/* ── メイン画面グリッド ── */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.main-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: sticky;
+    top: 80px;
+}
+
+@media (max-width: 768px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main-sidebar {
+        position: static;
+    }
+}
+
+/* ── レスポンシブ ── */
+@media (max-width: 768px) {
+  .task-item      { flex-wrap: wrap; }
+  .task-actions   { width: 100%; justify-content: flex-end; }
+  .reward-grid    { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .login-box         { padding: 2rem 1.2rem; }
+  .login-box .logo   { font-size: 2.2rem; }
+}
+
+

@@ -1,0 +1,192 @@
+@charset "UTF-8";
+
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+
+/* ── CSS変数 ── */
+:root {
+  --yellow:   #FFD93D;
+  --orange:   #FF6B35;
+  --pink:     #FF6B9D;
+  --green:    #06D6A0;
+  --blue:     #4ECDC4;
+  --purple:   #A855F7;
+  --navy:     #1A1A2E;
+  --white:    #FFFEF7;
+  --gray:     #F5F3EC;
+  --text:     #2D2D2D;
+  --text-sub: #6B6B6B;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.10);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.13);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.16);
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 36px;
+
+  --font-display: 'Zen Maru Gothic', sans-serif;
+  --font-body:    'Zen Maru Gothic', sans-serif;
+}
+
+/* ── リセット ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--white);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,217,61,0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(6,214,160,0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(78,205,196,0.08) 0%, transparent 60%);
+}
+
+/* ── タイポグラフィ ── */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+
+p  { font-size: 1rem; color: var(--text-sub); }
+a  { color: var(--orange); text-decoration: none; font-weight: 700; }
+a:hover { text-decoration: underline; }
+
+/* ── アニメーション ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.pop { animation: pop 0.3s ease; }
+
+/* ── エラー ── */
+.error { padding: 5px; color: red; }
+
+/* ════════════════════════════════
+   ダークモード変数
+   ════════════════════════════════ */
+[data-theme="dark"] {
+  --white:    #1A1A2E;
+  --gray:     #16213E;
+  --text:     #E8E8E8;
+  --text-sub: #A0A0B0;
+  --navy:     #0F0F1A;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.40);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.50);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.60);
+}
+
+[data-theme="dark"] body {
+  background-color: #1A1A2E;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,217,61,0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(6,214,160,0.05) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(78,205,196,0.03) 0%, transparent 60%);
+}
+
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea {
+  background: #16213E;
+  border-color: #2E3A5C;
+  color: var(--text);
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3 {
+  color: var(--text);
+}
+
+[data-theme="dark"] .login-box .logo {
+  color: var(--yellow);
+}
+
+[data-theme="dark"] .page-header h2 {
+  color: var(--text);
+}
+
+[data-theme="dark"] .task-item,
+[data-theme="dark"] .card,
+[data-theme="dark"] .form-container,
+[data-theme="dark"] .login-box,
+[data-theme="dark"] .reward-card {
+  background: #16213E;
+  border-color: #2E3A5C;
+}
+
+[data-theme="dark"] tbody tr {
+  background: #16213E;
+}
+
+[data-theme="dark"] .alert-info {
+  background: #1A2744;
+  color: #7EC8D8;
+}
+
+/* ── ダークモード：フォーム入力 ── */
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea {
+  background: #16213E;
+  border-color: #2E3A5C;
+  color: #E8E8E8;
+}
+
+[data-theme="dark"] .form-group input::placeholder,
+[data-theme="dark"] .form-group select::placeholder,
+[data-theme="dark"] .form-group textarea::placeholder {
+  color: #6B7A99;
+}
+
+[data-theme="dark"] .form-group input:focus,
+[data-theme="dark"] .form-group select:focus,
+[data-theme="dark"] .form-group textarea:focus {
+  background: #1E2D50;
+  border-color: var(--blue);
+  color: #E8E8E8;
+}
+
+/* ── ダークモード：検索バー ── */
+[data-theme="dark"] .search-bar input {
+  background: #16213E;
+  border-color: #2E3A5C;
+  color: #E8E8E8;
+}
+
+[data-theme="dark"] .search-bar input::placeholder {
+  color: #6B7A99;
+}
+
+[data-theme="dark"] .search-bar input:focus {
+  border-color: var(--blue);
+}
+
+/* ── ダークモード：select の option ── */
+[data-theme="dark"] option {
+  background: #16213E;
+  color: #E8E8E8;
+}

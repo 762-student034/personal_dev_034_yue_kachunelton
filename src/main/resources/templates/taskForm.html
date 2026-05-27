@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-	<meta charset="UTF-8">
-	<title>タスク - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}">
-</head>
+    <meta charset="UTF-8">
+    <title>タスク一覧 - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+	<script src="/js/darkmode.js" defer></script>
 
+</head>
 <body>
 
-	<header th:replace="~{header}"></header>
+<div th:replace="~{header :: header}"></div>
 
-	<main>
+<main>
+
 		<div class="page-header">
 			<h2 th:text="${taskForm.id != null} ? 'タスク編集' : 'タスク作成'"></h2>
 			<a href="/tasks" class="btn btn-dark">← 一覧に戻る</a>
@@ -47,14 +48,14 @@
 			<!-- 優先度 -->
 			<div class="form-group">
 				<label>優先度</label>
-				<select th:field="*{pointValue}">
+				<select th:field="*{priority}">
 					<option value="">選択してください</option>
-					<option value="1">低</option>
-					<option value="2">中</option>
-					<option value="3">高</option>
+					<option value="low">低</option>
+					<option value="medium">中</option>
+					<option value="high">高</option>
 				</select>
-				<div th:if="${#fields.hasErrors('pointValue')}" class="alert alert-error" style="margin-top:0.4rem;">
-					<span th:errors="*{pointValue}"></span>
+				<div th:if="${#fields.hasErrors('priority')}" class="alert alert-error" style="margin-top:0.4rem;">
+					<span th:errors="*{priority}"></span>
 				</div>
 			</div>
 

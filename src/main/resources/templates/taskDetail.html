@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>タスクいちらん - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+	<script src="/js/darkmode.js" defer></script>
+
+</head>
+<body>
+
+<div th:replace="~{header :: header}"></div>
+
+<main>
+
+		<div class="page-header">
+			<h2>タスクしょうさい</h2>
+		</div>
+
+		<div class="form-container">
+
+			<!-- タイトル -->
+			<div class="form-group">
+				<label>タイトル</label>
+				<p class="detail-text" th:text="${task.title}"></p>
+			</div>
+
+			<div class="form-group">
+				<label>カテゴリ</label>
+				<p class="detail-text" th:text="${categoryMap[task.categoryId]}"></p>
+			</div>
+
+			<div class="form-group">
+				<label>ゆうせんど</label>
+				<p class="detail-text" th:text="${task.priority == 'low' ? '低' :
+										          task.priority == 'medium' ? '中' :
+										          task.priority == 'high' ? '高' : '不明'}"></p>
+			</div>
+
+			<div class="form-group">
+				<label>しめきり</label>
+				<p class="detail-text" th:text="${task.dueDate}"></p>
+			</div>
+
+			<div class="form-group">
+				<label>せつめい</label>
+				<p class="detail-text" th:text="${task.description}"></p>
+			</div>
+
+			<div style="display: flex; gap: 0.5rem; align-items: center;">
+			    <div th:if="${loginUser != null 
+			                 and loginUser.role == 'child' 
+			                 and (task.status == 'pending' or task.status == 'rejected')}">
+			        <form th:action="@{/tasks/done/{id}(id=${task.id})}" method="post" style="display:inline;">
+			            <button type="submit" class="btn btn-success btn-sm">たっせい</button>
+			        </form>
+			    </div>
+			    <a href="/tasks" class="btn btn-dark btn-sm">もどる</a>
+			</div>
+
+		</div>
+	</main>
+
+</body>
+
+</html>

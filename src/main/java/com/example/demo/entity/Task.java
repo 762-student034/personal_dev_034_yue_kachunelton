@@ -1,6 +1,6 @@
 package com.example.demo.entity;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import lombok.Data;
 
@@ -40,9 +41,17 @@ public class Task {
     private Integer pointValue;
     
     @Column(name="due_date")
-    private Date dueDate;
+    private LocalDate dueDate;
     
     private String status;
+    
+    private String priority;
+    
+    @Column(name="name_hiragana")
+    private String nameHiragana;
+    
+    @Transient 
+    private String displayTitle;
     
 
 }
