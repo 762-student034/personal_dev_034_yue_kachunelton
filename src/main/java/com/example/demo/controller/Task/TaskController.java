@@ -19,61 +19,68 @@ import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.TasksRepository;
+import com.example.demo.service.FuriganaService;
 
 @Controller
 public class TaskController {
 
-    @Autowired
-    private TasksRepository taskRepo;
-    @Autowired
-    private CategoryRepository categoryRepo;
+	@Autowired
+	private TasksRepository taskRepo;
+	@Autowired
+	private CategoryRepository categoryRepo;
+	@Autowired
+	private FuriganaService furiganaService;
 
-    @GetMapping("/tasks")
-    public String index(
-            @RequestParam(required = false) Integer categoryId,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+	@GetMapping("/tasks")
+	public String index(
+			@RequestParam(required = false) Integer categoryId,
+			@AuthenticationPrincipal CustomUserDetails userDetails,
+			Model model) {
 
-        User loginUser = userDetails.getUser();
+		User loginUser = userDetails.getUser();
 
-        List<Task> tasks = (categoryId != null)
-                ? taskRepo.findSortedByCategory(loginUser.getFamilyId(), categoryId)
-                : taskRepo.findSorted(loginUser.getFamilyId());
+		List<Task> tasks = (categoryId != null)
+				? taskRepo.findSortedByCategory(loginUser.getFamilyId(), categoryId)
+				: taskRepo.findSorted(loginUser.getFamilyId());
 
-        List<Category> categories = categoryRepo.findAll();
-        Map<Integer, String> categoryMap = categories.stream()
-                .collect(Collectors.toMap(Category::getId, Category::getName));
+		if ("child".equals(loginUser.getRole())) {
+			furiganaService.convertTasksToHiragana(tasks);
+		}
 
-        model.addAttribute("tasks", tasks);
-        model.addAttribute("categories", categories);
-        model.addAttribute("categoryMap", categoryMap);
-        model.addAttribute("selectedCategory", categoryId);
+		List<Category> categories = categoryRepo.findAll();
+		Map<Integer, String> categoryMap = categories.stream()
+				.collect(Collectors.toMap(Category::getId, Category::getName));
 
-        return "tasks";
-    }
+		model.addAttribute("tasks", tasks);
+		model.addAttribute("categories", categories);
+		model.addAttribute("categoryMap", categoryMap);
+		model.addAttribute("selectedCategory", categoryId);
 
-    @GetMapping("/main/{id}")
-    public String detail(
-            @PathVariable Integer id,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+		return "tasks";
+	}
 
-        User loginUser = userDetails.getUser();
+	@GetMapping("/main/{id}")
+	public String detail(
+			@PathVariable Integer id,
+			@AuthenticationPrincipal CustomUserDetails userDetails,
+			Model model) {
 
-        Task task = taskRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("タスクが見つかりません"));
+		User loginUser = userDetails.getUser();
 
-        if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
-            throw new AccessDeniedException("他の家族のタスクは閲覧できません");
-        }
+		Task task = taskRepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("タスクが見つかりません"));
 
-        List<Category> categories = categoryRepo.findAll();
-        Map<Integer, String> categoryMap = categories.stream()
-                .collect(Collectors.toMap(Category::getId, Category::getName));
+		if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
+			throw new AccessDeniedException("他の家族のタスクは閲覧できません");
+		}
 
-        model.addAttribute("task", task);
-        model.addAttribute("categoryMap", categoryMap);
+		List<Category> categories = categoryRepo.findAll();
+		Map<Integer, String> categoryMap = categories.stream()
+				.collect(Collectors.toMap(Category::getId, Category::getName));
 
-        return "taskDetail";
-    }
+		model.addAttribute("task", task);
+		model.addAttribute("categoryMap", categoryMap);
+
+		return "taskDetail";
+	}
 }

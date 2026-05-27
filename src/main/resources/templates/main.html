@@ -3,8 +3,9 @@
 
 <head>
 	<meta charset="UTF-8">
-	<title>タスク一覧 - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/style.css}" media="all">
+	<title>メイン - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+	<script src="/js/darkmode.js" defer></script>
 </head>
 
 <body>
@@ -12,66 +13,124 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
+		<div class="main-grid">
 
-		<div>
-			<div class="page-header">
-				<h2>きょうのタスク</h2>
-				<a href="/tasks" class="btn btn-dark">タスク一覧</a>
+			<div>
+				<div class="page-header">
+					<h2>きょうのタスク</h2>
+					<a href="/tasks" class="btn btn-dark">タスクいちらん</a>
+				</div>
+
+				<div th:if="${not #lists.isEmpty(overdue)}">
+					<h3 style="color: var(--pink); margin-bottom:0.75rem;">⚠️ きげんがすぎたタスク</h3>
+					<div class="task-list" style="margin-bottom:1.5rem;">
+						<a th:each="task : ${overdue}" th:href="@{/main/{id}(id=${task.id})}" class="task-item"
+							style="text-decoration:none; color:inherit; border-left-color: var(--pink);">
+
+							<div class="task-check">
+							</div>
+
+							<div style="flex:1">
+								<div class="task-title"
+									th:text="${task.displayTitle != null} ? ${task.displayTitle} : ${task.title}">
+								</div>
+								<span th:if="${task.dueDate != null}" style="font-size:0.78rem; color:var(--pink);">
+									🗓️ <span th:text="${task.dueDate}"></span>
+								</span>
+							</div>
+
+							<span th:fragment="statusBadge" class="badge" th:classappend="|badge-${task.status}|"
+								th:switch="${task.status}">
+								<span th:case="'pending'" th:text="'みかんりょう'"></span>
+								<span th:case="'rejected'" th:text="'きゃっか'"></span>
+								<span th:case="*"></span>
+							</span>
+
+							<span class="badge" th:classappend="|badge-${task.priority}|" th:switch="${task.priority}">
+								<span th:case="'low'" th:text="'ひくい'"></span>
+								<span th:case="'medium'" th:text="'ちゅう'"></span>
+								<span th:case="'high'" th:text="'たかい'"></span>
+								<span th:case="*"></span>
+							</span>
+						</a>
+					</div>
+				</div>
+
+				<div th:if="${not #lists.isEmpty(unfinished)}">
+					<h3 style="color: var(--orange); margin-bottom:0.75rem;">📋 やるべきタスク</h3>
+					<div class="task-list" style="margin-bottom:1.5rem;">
+						<a th:each="task : ${unfinished}" th:href="@{/main/{id}(id=${task.id})}" class="task-item"
+							style="text-decoration:none; color:inherit;">
+
+							<div class="task-check"></div>
+
+							<div style="flex:1">
+								<div class="task-title"
+									th:text="${task.displayTitle != null} ? ${task.displayTitle} : ${task.title}">
+								</div>
+								<span th:if="${task.dueDate != null}" style="font-size:0.78rem; color:var(--text-sub);">
+									🗓️ <span th:text="${task.dueDate}"></span>
+								</span>
+							</div>
+
+							<span class="badge" th:classappend="|badge-${task.status}|" th:switch="${task.status}">
+								<span th:case="'pending'" th:text="'みかんりょう'"></span>
+								<span th:case="'rejected'" th:text="'きゃっか'"></span>
+								<span th:case="*"></span>
+							</span>
+
+							<span class="badge" th:classappend="|badge-${task.priority}|" th:switch="${task.priority}">
+								<span th:case="'low'" th:text="'ひくい'"></span>
+								<span th:case="'medium'" th:text="'ちゅう'"></span>
+								<span th:case="'high'" th:text="'たかい'"></span>
+								<span th:case="*"></span>
+							</span>
+						</a>
+					</div>
+				</div>
+
+				<div th:if="${not #lists.isEmpty(finished)}">
+					<h3 style="color: var(--green); margin-bottom:0.75rem;">✅ できたタスク</h3>
+					<div class="task-list">
+						<a th:each="task : ${finished}" th:href="@{/main/{id}(id=${task.id})}" class="task-item done"
+							style="text-decoration:none; color:inherit;">
+
+							<div class="task-check checked">✓</div>
+
+							<div style="flex:1">
+								<div class="task-title"
+									th:text="${task.displayTitle != null} ? ${task.displayTitle} : ${task.title}">
+								</div>
+							</div>
+
+							<span class="badge badge-done">しょうにんまち</span>
+						</a>
+					</div>
+				</div>
+
+				<div th:if="${#lists.isEmpty(overdue)
+                      and #lists.isEmpty(unfinished)
+                      and #lists.isEmpty(finished)}" class="alert alert-info">
+					おつかれさまです！タスクぜんぶできました！あそびにいこう！
+				</div>
+
 			</div>
 
-			<div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info">
-				おつかれさまです！タスク全部できました！遊ぼうにいこう！
-			</div>
-
-			<div class="task-list">
-				<a th:each="task : ${tasks}" th:href="@{/main/{id}(id=${task.id})}" class="task-item"
-					th:classappend="${task.status == 'approved'} ? ' done' : ''"
-					style="text-decoration:none; color:inherit;">
-					<div class="task-check" th:classappend="${task.status == 'approved'} ? ' checked' : ''">
-						<span th:if="${task.status == 'approved'}">✓</span>
-					</div>
-					<div style="flex:1">
-						<div class="task-title" th:text="${task.title}"></div>
-					</div>
-					
-					
-					<span class="badge" th:classappend="|badge-${task.status}|" th:switch="${task.status}">
-						<span th:case="'pending'" th:text="${loginUser.role == 'child'} ? 'みかんりょう' : '未完了'"></span>
-						<span th:case="'done'" th:text="${loginUser.role == 'child'} ? 'しょうにんまち' : '承認待ち'"></span>
-						<span th:case="'approved'" th:text="${loginUser.role == 'child'} ? 'しょうにんずみ' : '承認済み'"></span>
-						<span th:case="'rejected'" th:text="${loginUser.role == 'child'} ? 'きゃっか' : '却下'"></span>
-						<span th:case="*" th:text="${loginUser.role == 'child'} ? 'ふめい' : '不明'"></span>
-					</span>
-
-
-					<span class="badge" th:classappend="|badge-${task.priority}|" th:switch="${task.priority}">
-						<span th:case="'low'" th:text="${loginUser.role == 'child'} ? 'ひくい' : '低'"></span>
-						<span th:case="'medium'" th:text="${loginUser.role == 'child'} ? 'ちゅう' : '中'"></span>
-						<span th:case="'high'" th:text="${loginUser.role == 'child'} ? 'たかい' : '高'"></sppan>
-						<span th:case="*"></span>
-					</span>
-
-
-
-
+			<div class="main-sidebar">
+				<div class="card" style="text-align:center;">
+					<p style="font-size:0.8rem; margin-bottom:0.5rem;">しょじポイント</p>
+					<div style="font-size:2.5rem; font-weight:700; color:var(--orange);"
+						th:text="${loginUser.totalPoints}">0</div>
+					<p style="font-size:0.9rem;">PT</p>
+				</div>
+				<a href="/rewards" class="btn btn-reward" style="text-align:center; width:100%;">
+					リワードこうかん
 				</a>
 			</div>
+
 		</div>
-
-		<div style="display: flex; flex-direction: column; gap: 1rem;">
-			<div class="card" style="text-align: center;">
-				<p style="font-size: 0.8rem; margin-bottom: 0.5rem;">所持ポイント</p>
-				<div style="font-size: 2.5rem; font-weight: 700; color: var(--orange);"
-					th:text="${loginUser.totalPoints}">0</div>
-				<p style="font-size: 0.9rem;">PT</p>
-			</div>
-
-			<a href="/rewards" class="btn btn-reward" style="text-align:center;">
-				リワード交換
-			</a>
-		</div>
-
 	</main>
+
 </body>
 
 </html>

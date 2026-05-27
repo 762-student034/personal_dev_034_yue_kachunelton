@@ -1,6 +1,6 @@
 package com.example.demo.data;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
@@ -21,7 +21,7 @@ public class TaskForm {
 
     @NotNull(message = "締め切りは必須です")
     @FutureOrPresent(message = "締め切りは過去に設定できません")
-    private Date dueDate;
+    private LocalDate dueDate;
     
     private Integer pointValue;
 

@@ -12,12 +12,15 @@ import com.example.demo.entity.Reward;
 import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.RewardsRepository;
+import com.example.demo.service.FuriganaService;
 
 @Controller
 public class RewardController {
 
     @Autowired
     private RewardsRepository rewardRepo;
+    @Autowired
+    private FuriganaService furiganaService;
 
     @GetMapping("/rewards")
     public String index(
@@ -41,6 +44,20 @@ public class RewardController {
             claimedRewards = rewardRepo.findByFamilyIdAndAvailabilityAndStatusIn(
                     loginUser.getFamilyId(), "public", List.of("claimed"));
         }
+        
+        if ("child".equals(loginUser.getRole())) {
+            List<List<Reward>> groups = List.of(
+                approvedRewards,
+                availableRewards,
+                claimedRewards
+            );
+
+            for (List<Reward> group : groups) {
+                furiganaService.convertRewardsToHiragana(group);
+                rewardRepo.saveAll(group);
+            }
+        }
+
 
         model.addAttribute("availableRewards", availableRewards);
         model.addAttribute("claimedRewards", claimedRewards);

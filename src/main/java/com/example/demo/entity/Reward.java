@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import lombok.Data;
 
@@ -32,4 +33,11 @@ public class Reward {
     
     @Column(nullable = false)
     private String availability;
+    
+    @Column(name="name_hiragana")
+    private String nameHiragana;
+    
+    @Transient
+    private String displayName;
+    
 }

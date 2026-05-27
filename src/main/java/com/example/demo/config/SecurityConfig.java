@@ -35,7 +35,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable()) // 開発中のみ
             .authorizeHttpRequests(auth -> auth
-            	    .requestMatchers("/login", "/user/new", "/user/add", "/css/**", "/style.css", "/js/**", "/images/**", "/webjars/**")
+            	    .requestMatchers("/login", "/user/new", "/user/add", "/css/**", "/style.css", "/js/**", "/images/**", "/test/**")
             	        .permitAll()
             	    .requestMatchers("/tasks", "/tasks/{id}", "/rewards").hasAnyRole("CHILD", "PARENT")
             	    .requestMatchers("/tasks/add/**", "/tasks/edit/**", "/tasks/approve/**", "/task/reject/**" ).hasRole("PARENT")

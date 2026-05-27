@@ -20,6 +20,7 @@ import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.RewardsRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.FuriganaService;
 
 @Controller
 @PreAuthorize("hasRole('PARENT')")
@@ -29,14 +30,12 @@ public class ParentRewardController {
     private RewardsRepository rewardRepo;
     @Autowired
     private UserRepository userRepo;
+    @Autowired
+    private FuriganaService furiganaService;
 
     @GetMapping("/rewards/new")
-    public String createTransition(
-            @Valid @ModelAttribute("rewardForm") RewardForm form,
-            BindingResult result,
-            Model model) {
-
-        model.addAttribute("rewardForm", form);
+    public String createTransition(Model model) {
+        model.addAttribute("rewardForm", new RewardForm());
         return "RewardForm";
     }
 
@@ -88,14 +87,15 @@ public class ParentRewardController {
         if (result.hasErrors()) {
             return "RewardForm";
         }
-
+        
         Reward reward = rewardRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("ごほうびが見つかりませんでした"));
-
+        
         reward.setName(form.getName());
         reward.setPointCost(form.getPointCost());
         reward.setAvailability(form.getAvailability());
         reward.setStatus(form.getStatus());
+        furiganaService.convertRewardToHiragana(reward);
 
         rewardRepo.save(reward);
         return "redirect:/rewards";

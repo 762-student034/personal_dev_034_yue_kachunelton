@@ -15,40 +15,53 @@ import com.example.demo.entity.Task;
 import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.TasksRepository;
+import com.example.demo.service.FuriganaService;
 
 @Controller
 @PreAuthorize("hasRole('CHILD')")
 public class ChildTaskController {
 
-    @Autowired
-    private TasksRepository taskRepo;
+	@Autowired
+	private TasksRepository taskRepo;
 
-    @GetMapping("/main")
-    public String main(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+	@Autowired
+	private FuriganaService furiganaService;
 
-        User loginUser = userDetails.getUser();
+	@GetMapping("/main")
+	public String main(
+			Model model,
+			@AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        List<Task> tasks = taskRepo.findByAssignedToAndStatusIn(
-                loginUser.getId(),
-                List.of("pending", "rejected")
-        );
+		User loginUser = userDetails.getUser();
+		
+		List<Task> overdue = taskRepo.findSortedUnfinishedAndOverdue(loginUser.getFamilyId());
+		List<Task> unfinished = taskRepo.findSortedUnfinished(loginUser.getFamilyId());
+		List<Task> finished = taskRepo.findSortedFinished(loginUser.getFamilyId());
 
-        model.addAttribute("tasks", tasks);
-        return "main";
-    }
 
-    @PostMapping("/tasks/done/{id}")
-    @PreAuthorize("hasRole('CHILD')")
-    public String completeTask(@PathVariable Integer id) {
+		if ("child".equals(loginUser.getRole())) {
+		    furiganaService.convertTasksToHiragana(overdue);
+		    furiganaService.convertTasksToHiragana(finished);
+		    furiganaService.convertTasksToHiragana(unfinished);
+		}
+		
+		model.addAttribute("overdue", overdue);
+		model.addAttribute("unfinished", unfinished);
+		model.addAttribute("finished", finished);
+		model.addAttribute("loginUser", loginUser);
+		return "main";
+	}
 
-        Task task = taskRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
+	@PostMapping("/tasks/done/{id}")
+	@PreAuthorize("hasRole('CHILD')")
+	public String completeTask(@PathVariable Integer id) {
 
-        task.setStatus("done");
-        taskRepo.save(task);
+		Task task = taskRepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
 
-        return "redirect:/main";
-    }
+		task.setStatus("done");
+		taskRepo.save(task);
+
+		return "redirect:/main";
+	}
 }

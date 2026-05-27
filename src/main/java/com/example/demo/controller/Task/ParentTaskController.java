@@ -27,6 +27,7 @@ import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.TasksRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.FuriganaService;
 
 @Controller
 @PreAuthorize("hasRole('PARENT')")
@@ -38,6 +39,8 @@ public class ParentTaskController {
     private CategoryRepository categoryRepo;
     @Autowired
     private UserRepository userRepo;
+    @Autowired
+    private FuriganaService furiganaService;
 
     @GetMapping("/tasks/add")
     public String addTask(Model model) {
@@ -72,6 +75,9 @@ public class ParentTaskController {
         task.setDueDate(form.getDueDate());
         task.setPriority(form.getPriority());
         task.setStatus("pending");
+        String hiragana = furiganaService.toHiragana(form.getTitle());
+        task.setNameHiragana(hiragana);
+
 
         switch (form.getPriority()) {
             case "low" -> task.setPointValue(1);
@@ -127,6 +133,8 @@ public class ParentTaskController {
         task.setPriority(form.getPriority());
         task.setDescription(form.getDescription());
         task.setDueDate(form.getDueDate());
+        String hiragana = furiganaService.toHiragana(form.getTitle());
+        task.setNameHiragana(hiragana);
 
         switch (form.getPriority()) {
             case "low" -> task.setPointValue(1);

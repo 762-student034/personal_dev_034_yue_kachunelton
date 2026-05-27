@@ -1,45 +1,29 @@
 <header>
-    <a href="/tasks" class="logo">チョアYO</a>
+	<a href="/tasks" class="logo">チョアYO</a>
 
-    <nav>
+	<nav>
+		<div th:if="${loginUser?.role == 'parent'}" class="header-user">
+			<div class="header-avatar parent" th:text="${loginUser?.name?.substring(0,1)}"></div>
+			<div class="header-user-info">
+				<span class="header-user-name" th:text="${loginUser?.name} + 'さん'"></span>
+				<span class="header-user-role">親アカウント</span>
+			</div>
+		</div>
 
-        <!-- 未ログイン（loginUser が null） -->
-        <div th:if="${loginUser == null}" class="header-user">
-            <span style="color:white">ログインしてください</span>
-            <a href="/login" class="header-logout">ログイン</a>
-        </div>
+		<div th:if="${loginUser?.role == 'child'}" class="header-user">
+			<div class="header-user-child">
+				<div class="header-avatar child" th:text="${loginUser?.name?.substring(0,1)}"></div>
+				<span class="header-user-name" th:text="${loginUser?.name} + 'さん'"></span>
+			</div>
+			<div class="header-points">
+				<span>⭐</span>
+				<span th:text="${loginUser?.totalPoints} + ' pt'"></span>
+			</div>
+		</div>
 
-        <!-- ログイン済み（共通） -->
-        <div th:if="${loginUser != null}">
+		<!-- ダークモードトグル -->
+		<button class="dark-toggle" id="darkToggle" title="ダークモード切替">🌙</button>
 
-            <!-- 親 -->
-            <div th:if="${loginUser.role == 'parent'}" class="header-user">
-                <div class="header-avatar parent"
-                     th:text="${loginUser.name.substring(0,1)}"></div>
-                <div class="header-user-info">
-                    <span class="header-user-name"
-                          th:text="${loginUser.name} + 'さん'"></span>
-                    <span class="header-user-role">親アカウント</span>
-                </div>
-            </div>
-
-            <!-- 子ども -->
-            <div th:if="${loginUser.role == 'child'}" class="header-user">
-                <div class="header-user-child">
-                    <div class="header-avatar child"
-                         th:text="${loginUser.name.substring(0,1)}"></div>
-                    <span class="header-user-name"
-                          th:text="${loginUser.name} + 'さん'"></span>
-                </div>
-                <div class="header-points">
-                    <span>⭐</span>
-                    <span th:text="${loginUser.totalPoints} + ' pt'"></span>
-                </div>
-            </div>
-
-            <!-- ログアウト -->
-            <a href="/logout" class="header-logout">ログアウト</a>
-        </div>
-
-    </nav>
+		<a href="/logout" th:if="${loginUser != null}" class="header-logout">ログアウト</a>
+	</nav>
 </header>
