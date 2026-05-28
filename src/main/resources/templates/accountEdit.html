@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>アカウント設定 - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+	<script src="/js/darkmode.js" defer></script>
+	<script src="/js/snackbar.js" defer></script>
+</head>
+
+<body>
+
+	<div th:replace="~{header :: header}"></div>
+
+	<main>
+		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+		<div class="page-header">
+			<h2>アカウント設定</h2>
+			<a href="/tasks" class="btn btn-dark">← タスク一覧へ戻る</a>
+		</div>
+
+		<div th:if="${errors}" class="alert alert-error">
+			<ul>
+				<li th:each="err : ${errors}" th:text="${err.defaultMessage}"></li>
+			</ul>
+		</div>
+
+		<form th:action="@{/account/edit}" method="post" th:object="${accountEditForm}" class="form-container">
+
+			<div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error">
+				<ul>
+					<li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+				</ul>
+			</div>
+
+			<div class="form-group">
+				<label>名前</label>
+				<input type="text" th:field="*{name}" placeholder="名前">
+				<div th:if="${#fields.hasErrors('name')}" class="alert alert-error" style="margin-top:0.4rem;">
+					<span th:errors="*{name}"></span>
+				</div>
+			</div>
+
+			<!-- メール -->
+			<div class="form-group">
+				<label>メールアドレス</label>
+				<input type="email" th:field="*{email}" placeholder="example@email.com">
+				<div th:if="${#fields.hasErrors('email')}" class="alert alert-error" style="margin-top:0.4rem;">
+					<span th:errors="*{email}"></span>
+				</div>
+			</div>
+
+			<!-- パスワード（任意） -->
+			<div class="form-group">
+				<label>新しいパスワード
+					<span style="font-size:0.8rem; color:var(--text-sub);">（変更しない場合は空白）</span>
+				</label>
+				<input type="password" th:field="*{password}" placeholder="8文字以上">
+				<div th:if="${#fields.hasErrors('password')}" class="alert alert-error" style="margin-top:0.4rem;">
+					<span th:errors="*{password}"></span>
+				</div>
+			</div>
+
+			<!-- パスワード確認 -->
+			<div class="form-group">
+				<label>パスワード確認</label>
+				<input type="password" th:field="*{passwordConfirm}" placeholder="もう一度入力">
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary">保存</button>
+				<a href="/tasks" class="btn btn-dark">キャンセル</a>
+			</div>
+
+			<div style="margin-top:1.5rem; padding-top:1.5rem; border-top: 1px dashed #E5E7EB;">
+				<h3 style="margin-bottom:1rem;">こどもアカウント</h3>
+				<a href="/account/child" class="btn btn-info">
+					👶 こどもアカウント管理
+				</a>
+			</div>
+
+		</form>
+	</main>
+
+</body>
+
+</html>

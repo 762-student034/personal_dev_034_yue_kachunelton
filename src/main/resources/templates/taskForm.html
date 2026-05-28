@@ -24,7 +24,7 @@
 
 			<!-- タイトル -->
 			<div class="form-group">
-				<label>タイトル</label>
+				<label>タイトル<span style="color: red">*</span></label>
 				<input type="text" th:field="*{title}" placeholder="タスク名を入力">
 				<div th:if="${#fields.hasErrors('title')}" class="alert alert-error" style="margin-top:0.4rem;">
 					<span th:errors="*{title}"></span>
@@ -33,7 +33,7 @@
 
 			<!-- カテゴリ -->
 			<div class="form-group">
-				<label>カテゴリ</label>
+				<label>カテゴリ<span style="color: red">*</span></label>
 				<select th:field="*{categoryId}">
 					<option value="">選択してください</option>
 					<option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">
@@ -46,7 +46,7 @@
 
 			<!-- 優先度 -->
 			<div class="form-group">
-				<label>優先度</label>
+				<label>優先度<span style="color: red">*</span></label>
 				<select th:field="*{priority}">
 					<option value="">選択してください</option>
 					<option value="low">低</option>
@@ -57,10 +57,26 @@
 					<span th:errors="*{priority}"></span>
 				</div>
 			</div>
+			
+			<!-- カテゴリの下あたりに追加 -->
+			<div class="form-group">
+			    <label>担当する子ども<span style="color: red">*</label>
+			    <select th:field="*{assignedTo}">
+			        <option value="">選択してください</option>
+			        <option th:each="child : ${children}"
+			                th:value="${child.id}"
+			                th:text="${child.name}">
+			        </option>
+			    </select>
+			    <div th:if="${#fields.hasErrors('assignedTo')}" class="alert alert-error"
+			         style="margin-top:0.4rem;">
+			        <span th:errors="*{assignedTo}"></span>
+			    </div>
+			</div>
 
 			<!-- 締め切り -->
 			<div class="form-group">
-				<label>締め切り</label>
+				<label>締め切り<span style="color: red">*</span></label>
 				<input type="datetime" th:field="*{dueDate}">
 				<div th:if="${#fields.hasErrors('dueDate')}" class="alert alert-error" style="margin-top:0.4rem;">
 					<span th:errors="*{dueDate}"></span>

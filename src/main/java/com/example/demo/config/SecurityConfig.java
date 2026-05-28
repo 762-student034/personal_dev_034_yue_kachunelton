@@ -41,7 +41,7 @@ public class SecurityConfig {
             	    .requestMatchers("/login", "/user/new", "/user/add", "/css/**", "/style.css", "/js/**", "/images/**", "/test/**")
             	        .permitAll()
             	    .requestMatchers("/tasks", "/tasks/{id}", "/rewards").hasAnyRole("CHILD", "PARENT")
-            	    .requestMatchers("/tasks/add/**", "/tasks/edit/**", "/tasks/approve/**", "/task/reject/**" ).hasRole("PARENT")
+            	    .requestMatchers("/tasks/add/**", "/tasks/edit/**", "/tasks/approve/**", "/task/reject/**", "/account/**").hasRole("PARENT")
             	    .requestMatchers("/rewards/add/**", "/rewards/edit/**", "/rewards/approve/**","/rewards/reject/**", "/rewards/complete/**").hasRole("PARENT")
             	    .requestMatchers("/main/**").hasRole("CHILD")
 

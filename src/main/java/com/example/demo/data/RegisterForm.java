@@ -2,6 +2,7 @@ package com.example.demo.data;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import lombok.Data;
 
@@ -15,6 +16,7 @@ public class RegisterForm {
     @Email(message = "メール形式が正しくありません")
     private String email;
 
+    @Size(min = 8, message = "パスワードは8文字以上で入力してください")
     @NotBlank(message = "パスワードは必須です")
     private String password;
 

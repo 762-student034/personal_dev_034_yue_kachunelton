@@ -65,6 +65,16 @@
   border-radius: 99px;
 }
 
+/* ── こどもバッジ ── */
+.badge-child {
+    font-size: 0.75rem;
+    background: #EDE9FE;
+    color: #6D28D9;
+    border: 1px solid #C4B5FD;
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+
 /* ── アラート ── */
 .alert {
   padding: 0.9rem 1.2rem;
@@ -221,6 +231,9 @@ tbody td:last-child   { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
     visibility: visible;
     opacity: 1;
 }
+
+
+
 
 /* ── レスポンシブ ── */
 @media (max-width: 768px) {

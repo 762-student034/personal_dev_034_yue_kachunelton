@@ -19,6 +19,8 @@ public class RewardForm {
     @NotNull(message = "状態は必須です")
     private String status;
     
+
+    
     private String availability ;
 }
 

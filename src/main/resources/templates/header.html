@@ -1,29 +1,38 @@
 <header>
-	<a href="/tasks" class="logo">チョアYO</a>
+    <a href="/tasks" class="logo">チョアYO</a>
+    <nav>
+        <div th:if="${loginUser?.role == 'parent'}" class="header-user">
+            <div class="header-avatar parent"
+                 th:text="${loginUser?.name?.substring(0,1)}"></div>
+            <div class="header-user-info">
+                <span class="header-user-name"
+                      th:text="${loginUser?.name} + 'さん'"></span>
+                <span class="header-user-role">親アカウント</span>
+            </div>
+        </div>
 
-	<nav>
-		<div th:if="${loginUser?.role == 'parent'}" class="header-user">
-			<div class="header-avatar parent" th:text="${loginUser?.name?.substring(0,1)}"></div>
-			<div class="header-user-info">
-				<span class="header-user-name" th:text="${loginUser?.name} + 'さん'"></span>
-				<span class="header-user-role">親アカウント</span>
-			</div>
-		</div>
+        <div th:if="${loginUser?.role == 'child'}" class="header-user">
+            <div class="header-user-child">
+                <div class="header-avatar child"
+                     th:text="${loginUser?.name?.substring(0,1)}"></div>
+                <span class="header-user-name"
+                      th:text="${loginUser?.name} + 'さん'"></span>
+            </div>
+            <div class="header-points">
+                <span>⭐</span>
+                <span th:text="${loginUser?.totalPoints} + ' pt'"></span>
+            </div>
+        </div>
 
-		<div th:if="${loginUser?.role == 'child'}" class="header-user">
-			<div class="header-user-child">
-				<div class="header-avatar child" th:text="${loginUser?.name?.substring(0,1)}"></div>
-				<span class="header-user-name" th:text="${loginUser?.name} + 'さん'"></span>
-			</div>
-			<div class="header-points">
-				<span>⭐</span>
-				<span th:text="${loginUser?.totalPoints} + ' pt'"></span>
-			</div>
-		</div>
+        <a th:if="${loginUser?.role == 'parent'}"
+           href="/account/edit"
+           class="header-logout"
+           style="color: var(--blue) !important; background: rgba(78,205,196,0.15);">
+            ⚙️ 設定
+        </a>
 
-		<!-- ダークモードトグル -->
-		<button class="dark-toggle" id="darkToggle" title="ダークモード切替">🌙</button>
+        <button class="dark-toggle" id="darkToggle" title="ダークモード切替">🌙</button>
 
-		<a href="/logout" th:if="${loginUser != null}" class="header-logout">ログアウト</a>
-	</nav>
+        <a th:if="${loginUser?.role != null}" href="/logout" class="header-logout">ログアウト</a>
+    </nav>
 </header>

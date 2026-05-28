@@ -23,6 +23,7 @@ import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.TasksRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.service.FuriganaService;
 import com.example.demo.service.TaskUtil;
 
@@ -36,6 +37,9 @@ public class TaskController {
 	
 	@Autowired
 	private TaskUtil taskUtil;
+	
+	@Autowired
+	private UserRepository userRepo;
 	
 	@Autowired
 	private FuriganaService furiganaService;
@@ -61,8 +65,15 @@ public class TaskController {
 
 	    List<Task> allTasks = taskRepo.findSorted(familyId);
 	    
-	    if(loginUser.getRole().equals("child")) {
-	    	furiganaService.convertTasksToHiragana(allTasks);
+	    if (loginUser.getRole().equals("child")) {
+	        Integer childId = loginUser.getId();
+	        allTasks = allTasks.stream()
+	                .filter(t -> t.getAssignedTo().equals(childId))
+	                .toList();
+	    }
+
+	    if (loginUser.getRole().equals("child")) {
+	        furiganaService.convertTasksToHiragana(allTasks);
 	    }
 
 	    if (categoryId != null) {
@@ -101,16 +112,25 @@ public class TaskController {
 	    Map<Integer, String> categoryMap = categories.stream()
 	            .collect(Collectors.toMap(Category::getId, Category::getName));
 
+	    Map<Integer, String> childMap = userRepo
+	            .findAllByFamilyIdAndRole(loginUser.getFamilyId(), "child")
+	            .stream()
+	            .collect(Collectors.toMap(User::getId, User::getName));
+
+	    model.addAttribute("childMap", childMap);
+
 	    model.addAttribute("overdueTasks", overdueTasks);
 	    model.addAttribute("unfinishedTasks", unfinishedTasks);
 	    model.addAttribute("finishedTasks", finishedTasks);
 	    model.addAttribute("categories", categories);
 	    model.addAttribute("categoryMap", categoryMap);
+	    model.addAttribute("childMap", childMap); 
 	    model.addAttribute("selectedCategory", categoryId);
 	    model.addAttribute("sortBy", sortBy);
 	    model.addAttribute("loginUser", loginUser);
 
 	    return "tasks";
+
 	}
 
 

@@ -27,7 +27,7 @@ public class ChildTaskController {
 
 	@Autowired
 	private TasksRepository taskRepo;
-	
+
 	@Autowired
 	private FlashMessageHelper flash;
 
@@ -41,24 +41,34 @@ public class ChildTaskController {
 			@AuthenticationPrincipal CustomUserDetails userDetails) {
 
 		User loginUser = userDetails.getUser();
-		
-	    String msg = (String) session.getAttribute("successMessage");
-	    if (msg != null) {
-	        model.addAttribute("successMessage", msg);
-	        session.removeAttribute("successMessage");
-	    }
-		
+
+		String msg = (String) session.getAttribute("successMessage");
+		if (msg != null) {
+			model.addAttribute("successMessage", msg);
+			session.removeAttribute("successMessage");
+		}
+
 		List<Task> overdue = taskRepo.findSortedUnfinishedAndOverdue(loginUser.getFamilyId());
 		List<Task> unfinished = taskRepo.findSortedUnfinished(loginUser.getFamilyId());
 		List<Task> finished = taskRepo.findSortedFinished(loginUser.getFamilyId());
 
+		Integer childId = loginUser.getId();
+		overdue = overdue.stream()
+				.filter(t -> t.getAssignedTo().equals(childId))
+				.toList();
+		unfinished = unfinished.stream()
+				.filter(t -> t.getAssignedTo().equals(childId))
+				.toList();
+		finished = finished.stream()
+				.filter(t -> t.getAssignedTo().equals(childId))
+				.toList();
 
 		if ("child".equals(loginUser.getRole())) {
-		    furiganaService.convertTasksToHiragana(overdue);
-		    furiganaService.convertTasksToHiragana(finished);
-		    furiganaService.convertTasksToHiragana(unfinished);
+			furiganaService.convertTasksToHiragana(overdue);
+			furiganaService.convertTasksToHiragana(finished);
+			furiganaService.convertTasksToHiragana(unfinished);
 		}
-		
+
 		model.addAttribute("overdue", overdue);
 		model.addAttribute("unfinished", unfinished);
 		model.addAttribute("finished", finished);
@@ -69,7 +79,7 @@ public class ChildTaskController {
 	@PostMapping("/tasks/done/{id}")
 	@PreAuthorize("hasRole('CHILD')")
 	public String completeTask(
-    		RedirectAttributes ra,
+			RedirectAttributes ra,
 			@PathVariable Integer id) {
 
 		Task task = taskRepo.findById(id)

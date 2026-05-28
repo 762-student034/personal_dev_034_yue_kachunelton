@@ -30,6 +30,9 @@ public class TaskForm {
 
     private String description;
     
+    @NotNull(message = "担当する子どもを選択してください")
+    private Integer assignedTo;
+    
     @NotNull(message="優先度は必須です")
     private String priority;
 }

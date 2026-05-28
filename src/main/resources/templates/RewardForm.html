@@ -27,7 +27,7 @@
 
 			<!-- ごほうび名 -->
 			<div class="form-group">
-				<label>ごほうび名</label>
+				<label>ごほうび名<span style="color: red">*</span></label>
 				<input type="text" th:field="*{name}" placeholder="ごほうび名を入力">
 
 				<div class="alert alert-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
@@ -37,7 +37,7 @@
 
 			<!-- 必要ポイント -->
 			<div class="form-group">
-				<label>必要ポイント</label>
+				<label>必要ポイント<span style="color: red">*</span></label>
 				<input type="number" th:field="*{pointCost}" placeholder="例: 10">
 				<div class="alert alert-error" th:if="${#fields.hasErrors('pointCost')}" th:errors="*{pointCost}">
 				</div>
@@ -46,7 +46,7 @@
 
 			<!-- 公開設定 -->
 			<div class="form-group">
-				<label>公開設定</label>
+				<label>公開設定<span style="color: red">*</span></label>
 				<select th:field="*{availability}">
 					<option value="">選択してください</option>
 					<option value="public">公開</option>
@@ -59,7 +59,7 @@
 
 			<!-- ステータス -->
 			<div class="form-group">
-				<label>ステータス</label>
+				<label>ステータス<span style="color: red">*</span></label>
 				<select th:field="*{status}">
 					<option value="">選択してください</option>
 					<option value="available">交換可能</option>

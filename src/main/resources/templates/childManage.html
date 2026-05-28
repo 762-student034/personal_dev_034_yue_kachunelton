@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>こどもアカウント管理 - チョアYO</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+    <script src="/js/darkmode.js" defer></script>
+</head>
+<body>
+
+<div th:replace="~{header :: header}"></div>
+
+<main>
+    <div class="page-header">
+        <h2>こどもアカウント管理</h2>
+        <div style="display:flex; gap:0.5rem;">
+            <a href="/user/new/child" class="btn btn-primary">＋ 子どもを追加</a>
+            <a href="/account/edit"   class="btn btn-dark">← 設定へ戻る</a>
+        </div>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success">
+        アカウント情報を更新しました。
+    </div>
+    <div th:if="${param.deleted}" class="alert alert-success">
+        アカウントを削除しました。
+    </div>
+
+    <div th:if="${#lists.isEmpty(children)}" class="alert alert-info">
+        子どもアカウントがまだありません。
+    </div>
+
+    <div class="task-list">
+        <div th:each="child : ${children}" class="task-item">
+
+            <div class="header-avatar child"
+                 th:text="${child.name?.substring(0,1)}"></div>
+
+            <div style="flex:1">
+                <div class="task-title" th:text="${child.name}"></div>
+                <div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <span class="badge-category" th:text="${child.email}"></span>
+                    <span class="badge badge-approved">
+                        ⭐ <span th:text="${child.totalPoints}"></span> pt
+                    </span>
+                </div>
+            </div>
+
+            <div class="task-actions">
+                <a th:href="@{/account/child/edit/{id}(id=${child.id})}"
+                   class="btn btn-info btn-sm">編集</a>
+                <form th:action="@{/account/child/delete/{id}(id=${child.id})}"
+                      method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('このアカウントを削除しますか？');">
+                        削除
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

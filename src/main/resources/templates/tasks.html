@@ -77,6 +77,8 @@
 
 					<div style="flex:1">
 						<div class="task-title" th:text="${task.title}"></div>
+						<span class="badge-child" th:text="'👦 ' + (${childMap[task.assignedTo]} ?: '不明')"></span>
+						<span class="badge-category" th:text="${categoryMap[task.categoryId]} ?: '未分類'"></span>
 						<span style="font-size:0.78rem; color:var(--pink);">
 							🗓️ <span th:text="${task.dueDate}"></span>
 						</span>
@@ -124,6 +126,7 @@
 					<div style="flex:1">
 						<div class="task-title" th:text="${task.title}"></div>
 						<div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+							<span class="badge-child" th:text="'👦 ' + (${childMap[task.assignedTo]} ?: '不明')"></span>
 							<span class="badge-category" th:text="${categoryMap[task.categoryId]} ?: '未分類'"></span>
 							<span th:if="${task.dueDate != null}" style="font-size:0.78rem; color:var(--text-sub);">
 								🗓️ <span th:text="${task.dueDate}"></span>
@@ -176,7 +179,9 @@
 					<div style="flex:1">
 						<div class="task-title" th:text="${task.title}"></div>
 						<div style="margin-top:0.3rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+							<span class="badge-child" th:text="'👦 ' + (${childMap[task.assignedTo]} ?: '不明')"></span>
 							<span class="badge-category" th:text="${categoryMap[task.categoryId]} ?: '未分類'"></span>
+							<span th:if="${task.dueDate != null}" style="font-size:0.78rem; color:var(--text-sub);">
 						</div>
 					</div>
 
