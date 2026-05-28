@@ -9,7 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.component.FlashMessageHelper;
 import com.example.demo.entity.Reward;
 import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
@@ -24,9 +26,12 @@ public class ChildRewardController {
     private RewardsRepository rewardRepo;
     @Autowired
     private UserRepository userRepo;
+    @Autowired
+    private FlashMessageHelper flash;
 
     @PostMapping("/rewards/claim/{id}")
     public String claimReward(
+    		RedirectAttributes ra,
             @PathVariable Integer id,
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
@@ -58,8 +63,7 @@ public class ChildRewardController {
 
         rewardRepo.save(reward);
         userRepo.save(loginUser);
-
-        model.addAttribute("success", "ごほうびを申請しました");
+		flash.success(ra, "✅ ごほうびのきょうかをききました。すこしまちましょう");
         return "redirect:/rewards";
     }
 }

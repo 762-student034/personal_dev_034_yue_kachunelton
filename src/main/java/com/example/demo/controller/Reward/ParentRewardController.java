@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.component.FlashMessageHelper;
 import com.example.demo.data.RewardForm;
 import com.example.demo.entity.Reward;
 import com.example.demo.entity.User;
@@ -26,158 +27,165 @@ import com.example.demo.service.FuriganaService;
 @PreAuthorize("hasRole('PARENT')")
 public class ParentRewardController {
 
-    @Autowired
-    private RewardsRepository rewardRepo;
-    @Autowired
-    private UserRepository userRepo;
-    @Autowired
-    private FuriganaService furiganaService;
+	@Autowired
+	private RewardsRepository rewardRepo;
+	@Autowired
+	private UserRepository userRepo;
+	@Autowired
+	private FuriganaService furiganaService;
+	@Autowired
+	private FlashMessageHelper flash;
 
-    @GetMapping("/rewards/new")
-    public String createTransition(Model model) {
-        model.addAttribute("rewardForm", new RewardForm());
-        return "RewardForm";
-    }
+	@GetMapping("/rewards/new")
+	public String createTransition(Model model) {
+		model.addAttribute("rewardForm", new RewardForm());
+		return "RewardForm";
+	}
 
-    @PostMapping("/rewards/create")
-    public String create(
-            @Valid @ModelAttribute("rewardForm") RewardForm form,
-            BindingResult result,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+	@PostMapping("/rewards/create")
+	public String create(
+			RedirectAttributes ra,
+			@Valid @ModelAttribute("rewardForm") RewardForm form,
+			BindingResult result,
+			@AuthenticationPrincipal CustomUserDetails userDetails,
+			Model model) {
 
-        User loginUser = userDetails.getUser();
+		User loginUser = userDetails.getUser();
 
-        Reward reward = new Reward();
-        reward.setFamilyId(loginUser.getFamilyId());
-        reward.setName(form.getName());
-        reward.setPointCost(form.getPointCost());
-        reward.setAvailability(form.getAvailability());
-        reward.setStatus(form.getStatus());
+		Reward reward = new Reward();
+		reward.setFamilyId(loginUser.getFamilyId());
+		reward.setName(form.getName());
+		reward.setPointCost(form.getPointCost());
+		reward.setAvailability(form.getAvailability());
+		reward.setStatus(form.getStatus());
 
-        rewardRepo.save(reward);
-        return "redirect:/rewards";
-    }
+		rewardRepo.save(reward);
+		flash.success(ra, "✅ リワードを作成しました");
 
-    @GetMapping("/rewards/edit/{id}")
-    public String editTransition(
-            @PathVariable Integer id,
-            Model model) {
+		return "redirect:/rewards";
+	}
 
-        Reward reward = rewardRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("ごほうびが見つかりませんでした"));
+	@GetMapping("/rewards/edit/{id}")
+	public String editTransition(
+			@PathVariable Integer id,
+			Model model) {
 
-        RewardForm form = new RewardForm();
-        form.setId(reward.getId());
-        form.setName(reward.getName());
-        form.setPointCost(reward.getPointCost());
-        form.setAvailability(reward.getAvailability());
-        form.setStatus(reward.getStatus());
+		Reward reward = rewardRepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("ごほうびが見つかりませんでした"));
 
-        model.addAttribute("rewardForm", form);
-        return "RewardForm";
-    }
+		RewardForm form = new RewardForm();
+		form.setId(reward.getId());
+		form.setName(reward.getName());
+		form.setPointCost(reward.getPointCost());
+		form.setAvailability(reward.getAvailability());
+		form.setStatus(reward.getStatus());
 
-    @PostMapping("/rewards/edit/{id}")
-    public String edit(
-            @PathVariable Integer id,
-            @Valid @ModelAttribute("rewardForm") RewardForm form,
-            BindingResult result) {
+		model.addAttribute("rewardForm", form);
+		return "RewardForm";
+	}
 
-        if (result.hasErrors()) {
-            return "RewardForm";
-        }
-        
-        Reward reward = rewardRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("ごほうびが見つかりませんでした"));
-        
-        reward.setName(form.getName());
-        reward.setPointCost(form.getPointCost());
-        reward.setAvailability(form.getAvailability());
-        reward.setStatus(form.getStatus());
-        furiganaService.convertRewardToHiragana(reward);
+	@PostMapping("/rewards/edit/{id}")
+	public String edit(
+			RedirectAttributes ra,
+			@PathVariable Integer id,
+			@Valid @ModelAttribute("rewardForm") RewardForm form,
+			BindingResult result) {
 
-        rewardRepo.save(reward);
-        return "redirect:/rewards";
-    }
+		if (result.hasErrors()) {
+			return "RewardForm";
+		}
 
-    @PostMapping("/rewards/approve/{id}")
-    public String approve(
-            @PathVariable Integer id,
-            RedirectAttributes redirectAttributes) {
+		Reward reward = rewardRepo.findById(id)
+				.orElseThrow(() -> new RuntimeException("ごほうびが見つかりませんでした"));
 
-        Reward reward = rewardRepo.findById(id).orElse(null);
+		reward.setName(form.getName());
+		reward.setPointCost(form.getPointCost());
+		reward.setAvailability(form.getAvailability());
+		reward.setStatus(form.getStatus());
+		furiganaService.convertRewardToHiragana(reward);
 
-        if (reward == null) {
-            redirectAttributes.addFlashAttribute("error", "ごほうびが見つかりません");
-            return "redirect:/rewards";
-        }
+		rewardRepo.save(reward);
+		flash.success(ra, "✅ リワードを編集しました");
+		return "redirect:/rewards";
+	}
 
-        reward.setStatus("approved");
-        rewardRepo.save(reward);
+	@PostMapping("/rewards/approve/{id}")
+	public String approve(
+			RedirectAttributes ra,
+			@PathVariable Integer id) {
 
-        redirectAttributes.addFlashAttribute("success", "ごほうびを承認しました");
-        return "redirect:/rewards";
-    }
+		Reward reward = rewardRepo.findById(id).orElse(null);
 
-    @PostMapping("/rewards/reject/{id}")
-    public String reject(
-            @PathVariable Integer id,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            RedirectAttributes redirectAttributes) {
+		if (reward == null) {
+			flash.error(ra, "✖ ごぼうび見つかりませんでした。");
+			return "redirect:/rewards";
+		}
 
-        User loginUser = userDetails.getUser();
-        Reward reward = rewardRepo.findById(id).orElse(null);
+		reward.setStatus("approved");
+		rewardRepo.save(reward);
 
-        if (reward == null) {
-            redirectAttributes.addFlashAttribute("error", "ごほうびが見つかりません");
-            return "redirect:/rewards";
-        }
+		flash.success(ra, "✅ ごほうびを承認しました");
+		return "redirect:/rewards";
+	}
 
-        loginUser.setTotalPoints(loginUser.getTotalPoints() + reward.getPointCost());
-        userRepo.save(loginUser);
+	@PostMapping("/rewards/reject/{id}")
+	public String reject(
+			RedirectAttributes ra,
+			@PathVariable Integer id,
+			@AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        reward.setStatus("rejected");
-        rewardRepo.save(reward);
+		User loginUser = userDetails.getUser();
+		Reward reward = rewardRepo.findById(id).orElse(null);
 
-        redirectAttributes.addFlashAttribute("success", "ごほうびを却下しました");
-        return "redirect:/rewards";
-    }
+		if (reward == null) {
+			flash.error(ra, "✖ ごぼうび見つかりませんでした。");
+			return "redirect:/rewards";
+		}
 
-    @PostMapping("/rewards/complete/{id}")
-    public String complete(
-            @PathVariable Integer id,
-            RedirectAttributes redirectAttributes) {
+		loginUser.setTotalPoints(loginUser.getTotalPoints() + reward.getPointCost());
+		userRepo.save(loginUser);
 
-        Reward reward = rewardRepo.findById(id).orElse(null);
+		reward.setStatus("rejected");
+		rewardRepo.save(reward);
 
-        if (reward == null) {
-            redirectAttributes.addFlashAttribute("error", "ごほうびが見つかりません");
-            return "redirect:/rewards";
-        }
+		flash.success(ra, "✅ ごほうびを却下しました");
+		return "redirect:/rewards";
+	}
 
-        reward.setStatus("available");
-        rewardRepo.save(reward);
+	@PostMapping("/rewards/complete/{id}")
+	public String complete(
+			RedirectAttributes ra,
+			@PathVariable Integer id) {
 
-        redirectAttributes.addFlashAttribute("success", "ごほうびを更新しました");
-        return "redirect:/rewards";
-    }
+		Reward reward = rewardRepo.findById(id).orElse(null);
 
-    @PostMapping("/rewards/delete/{id}")
-    public String delete(
-            @PathVariable Integer id,
-            RedirectAttributes redirectAttributes) {
+		if (reward == null) {
+			flash.error(ra, "✖ ごぼうび見つかりませんでした。");
+			return "redirect:/rewards";
+		}
 
-        Reward reward = rewardRepo.findById(id).orElse(null);
+		reward.setStatus("available");
+		rewardRepo.save(reward);
 
-        if (reward == null) {
-            redirectAttributes.addFlashAttribute("error", "ごほうびが見つかりません");
-            return "redirect:/rewards";
-        }
+		flash.success(ra, "✅ ごほうびが終了しました");
+		return "redirect:/rewards";
+	}
 
-        rewardRepo.delete(reward);
-        redirectAttributes.addFlashAttribute("success", "ごほうびを削除しました");
+	@PostMapping("/rewards/delete/{id}")
+	public String delete(
+			RedirectAttributes ra,
+			@PathVariable Integer id) {
 
-        return "redirect:/rewards";
-    }
+		Reward reward = rewardRepo.findById(id).orElse(null);
+
+		if (reward == null) {
+			flash.error(ra, "✖ ごぼうび見つかりませんでした。");
+			return "redirect:/rewards";
+		}
+
+		rewardRepo.delete(reward);
+		flash.success(ra, "✅ ごほうびを削除しました");
+
+		return "redirect:/rewards";
+	}
 }

@@ -6,6 +6,8 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import lombok.Data;
 
 @Data
@@ -21,6 +23,7 @@ public class TaskForm {
 
     @NotNull(message = "締め切りは必須です")
     @FutureOrPresent(message = "締め切りは過去に設定できません")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dueDate;
     
     private Integer pointValue;

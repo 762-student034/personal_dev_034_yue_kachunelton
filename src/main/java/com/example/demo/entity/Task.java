@@ -53,5 +53,23 @@ public class Task {
     @Transient 
     private String displayTitle;
     
+	public int getPriorityValue() {
+		return switch (this.priority) {
+		case "low" -> 1;
+		case "medium" -> 2;
+		case "high" -> 3;
+		default -> 0;
+		};
+	}
+
+	public int getStatusOrder() {
+		return switch (this.status) {
+		case "rejected" -> 1;
+		case "pending" -> 2;
+		case "done" -> 3;
+		case "approved" -> 4;
+		default -> 99;
+		};
+	}
 
 }

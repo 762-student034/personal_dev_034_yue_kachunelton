@@ -6,6 +6,8 @@
 	<title>メイン - チョアYO</title>
 	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
 	<script src="/js/darkmode.js" defer></script>
+	<script src="/js/snackbar.js" defer></script>
+
 </head>
 
 <body>
@@ -13,6 +15,7 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
+		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
 		<div class="main-grid">
 
 			<div>

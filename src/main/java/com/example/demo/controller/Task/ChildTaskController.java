@@ -2,6 +2,8 @@ package com.example.demo.controller.Task;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -10,7 +12,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.component.FlashMessageHelper;
 import com.example.demo.entity.Task;
 import com.example.demo.entity.User;
 import com.example.demo.model.CustomUserDetails;
@@ -23,6 +27,9 @@ public class ChildTaskController {
 
 	@Autowired
 	private TasksRepository taskRepo;
+	
+	@Autowired
+	private FlashMessageHelper flash;
 
 	@Autowired
 	private FuriganaService furiganaService;
@@ -30,9 +37,16 @@ public class ChildTaskController {
 	@GetMapping("/main")
 	public String main(
 			Model model,
+			HttpSession session,
 			@AuthenticationPrincipal CustomUserDetails userDetails) {
 
 		User loginUser = userDetails.getUser();
+		
+	    String msg = (String) session.getAttribute("successMessage");
+	    if (msg != null) {
+	        model.addAttribute("successMessage", msg);
+	        session.removeAttribute("successMessage");
+	    }
 		
 		List<Task> overdue = taskRepo.findSortedUnfinishedAndOverdue(loginUser.getFamilyId());
 		List<Task> unfinished = taskRepo.findSortedUnfinished(loginUser.getFamilyId());
@@ -54,13 +68,16 @@ public class ChildTaskController {
 
 	@PostMapping("/tasks/done/{id}")
 	@PreAuthorize("hasRole('CHILD')")
-	public String completeTask(@PathVariable Integer id) {
+	public String completeTask(
+    		RedirectAttributes ra,
+			@PathVariable Integer id) {
 
 		Task task = taskRepo.findById(id)
 				.orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
 
 		task.setStatus("done");
 		taskRepo.save(task);
+		flash.success(ra, "✅ タスクをたっせいしました");
 
 		return "redirect:/main";
 	}

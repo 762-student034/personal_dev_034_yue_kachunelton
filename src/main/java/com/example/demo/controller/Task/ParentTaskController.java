@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.component.FlashMessageHelper;
 import com.example.demo.data.TaskForm;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Task;
@@ -35,12 +38,15 @@ public class ParentTaskController {
 
     @Autowired
     private TasksRepository taskRepo;
+
     @Autowired
     private CategoryRepository categoryRepo;
     @Autowired
     private UserRepository userRepo;
     @Autowired
     private FuriganaService furiganaService;
+    @Autowired
+    private FlashMessageHelper flash;
 
     @GetMapping("/tasks/add")
     public String addTask(Model model) {
@@ -51,6 +57,8 @@ public class ParentTaskController {
 
     @PostMapping("/tasks")
     public String create(
+    		HttpSession session, 
+    		RedirectAttributes ra,
             @Valid @ModelAttribute("taskForm") TaskForm form,
             BindingResult result,
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -87,6 +95,7 @@ public class ParentTaskController {
         }
 
         taskRepo.save(task);
+        flash.success(ra, "✅ タスク「"+task.getTitle()+"」が作成しました");
         return "redirect:/tasks";
     }
 
@@ -97,7 +106,7 @@ public class ParentTaskController {
 
         Task task = taskRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
-
+        
         TaskForm form = new TaskForm();
         form.setId(task.getId());
         form.setTitle(task.getTitle());
@@ -116,6 +125,7 @@ public class ParentTaskController {
     @PostMapping("/tasks/edit/{id}")
     public String edit(
             @PathVariable Integer id,
+    		RedirectAttributes ra,
             @Valid @ModelAttribute("taskForm") TaskForm form,
             BindingResult result,
             Model model) {
@@ -144,11 +154,13 @@ public class ParentTaskController {
         }
 
         taskRepo.save(task);
+        flash.success(ra, "✅ タスク「"+task.getTitle()+"」が編集しました");
         return "redirect:/tasks";
     }
 
     @PostMapping("/tasks/delete/{id}")
     public String delete(
+    		RedirectAttributes ra,
             @PathVariable Integer id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
@@ -158,10 +170,14 @@ public class ParentTaskController {
                 .orElseThrow(() -> new RuntimeException("Task not found"));
 
         if (!task.getFamilyId().equals(loginUser.getFamilyId())) {
+            flash.error(ra, "❌ タスクが削除できませんでした");
             throw new AccessDeniedException("タスクが削除できませんでした");
         }
-
+        
+        
         taskRepo.delete(task);
+        flash.success(ra, "✅ タスク「"+task.getTitle()+"」が削除しました");
+        
         return "redirect:/tasks";
     }
 
@@ -191,6 +207,7 @@ public class ParentTaskController {
 
     @PostMapping("/tasks/approve/{id}")
     public String approve(
+    		RedirectAttributes ra,
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Integer id) {
 
@@ -210,18 +227,23 @@ public class ParentTaskController {
 
         taskRepo.save(task);
         userRepo.save(child);
+        flash.success(ra, "✅ タスク「"+task.getTitle()+"」を承認しました");
+
 
         return "redirect:/tasks/approve";
     }
 
     @PostMapping("/tasks/reject/{id}")
-    public String reject(@PathVariable Integer id) {
+    public String reject(
+    		RedirectAttributes ra,
+    		@PathVariable Integer id) {
 
         Task task = taskRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("タスクが見つかりませんでした"));
 
         task.setStatus("rejected");
         taskRepo.save(task);
+        flash.success(ra, "✅ タスク「"+task.getTitle()+"」を却下しました");
 
         return "redirect:/tasks/approve";
     }

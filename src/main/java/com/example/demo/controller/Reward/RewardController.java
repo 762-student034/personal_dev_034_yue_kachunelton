@@ -2,6 +2,8 @@ package com.example.demo.controller.Reward;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -24,10 +26,17 @@ public class RewardController {
 
     @GetMapping("/rewards")
     public String index(
+    		HttpSession session,
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
         User loginUser = userDetails.getUser();
+        
+	    String msg = (String) session.getAttribute("successMessage");
+	    if (msg != null) {
+	        model.addAttribute("successMessage", msg);
+	        session.removeAttribute("successMessage");
+	    }
 
         List<Reward> availableRewards;
         List<Reward> claimedRewards;

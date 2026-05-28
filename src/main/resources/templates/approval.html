@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
-    <meta charset="UTF-8">
-    <title>タスク一覧 - チョアYO</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}" media="all">
+	<meta charset="UTF-8">
+	<title>タスク一覧 - チョアYO</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
 	<script src="/js/darkmode.js" defer></script>
+	<script src="/js/snackbar.js" defer></script>
 </head>
+
 <body>
 
-<div th:replace="~{header :: header}"></div>
+	<div th:replace="~{header :: header}"></div>
 
-<main>
+	<main>
+		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
+
 
 		<div class="page-header">
 			<h2>承認待ちタスク</h2>

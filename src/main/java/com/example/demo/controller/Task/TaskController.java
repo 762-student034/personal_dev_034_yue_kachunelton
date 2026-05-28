@@ -1,8 +1,11 @@
 package com.example.demo.controller.Task;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Task;
@@ -20,6 +24,7 @@ import com.example.demo.model.CustomUserDetails;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.TasksRepository;
 import com.example.demo.service.FuriganaService;
+import com.example.demo.service.TaskUtil;
 
 @Controller
 public class TaskController {
@@ -28,36 +33,86 @@ public class TaskController {
 	private TasksRepository taskRepo;
 	@Autowired
 	private CategoryRepository categoryRepo;
+	
+	@Autowired
+	private TaskUtil taskUtil;
+	
 	@Autowired
 	private FuriganaService furiganaService;
-
+	
 	@GetMapping("/tasks")
 	public String index(
-			@RequestParam(required = false) Integer categoryId,
-			@AuthenticationPrincipal CustomUserDetails userDetails,
-			Model model) {
+	        HttpSession session,
+    		RedirectAttributes ra,
+	        @RequestParam(required = false) Integer categoryId,
+	        @RequestParam(required = false) String sortBy,
+	        @AuthenticationPrincipal CustomUserDetails userDetails,
+	        Model model) {
 
-		User loginUser = userDetails.getUser();
+	    User loginUser = userDetails.getUser();
+	    Integer familyId = loginUser.getFamilyId();
 
-		List<Task> tasks = (categoryId != null)
-				? taskRepo.findSortedByCategory(loginUser.getFamilyId(), categoryId)
-				: taskRepo.findSorted(loginUser.getFamilyId());
+	    String msg = (String) session.getAttribute("successMessage");
+	    if (msg != null) {
+	        model.addAttribute("successMessage", msg);
+	        session.removeAttribute("successMessage");
+	    }
 
-		if ("child".equals(loginUser.getRole())) {
-			furiganaService.convertTasksToHiragana(tasks);
-		}
 
-		List<Category> categories = categoryRepo.findAll();
-		Map<Integer, String> categoryMap = categories.stream()
-				.collect(Collectors.toMap(Category::getId, Category::getName));
+	    List<Task> allTasks = taskRepo.findSorted(familyId);
+	    
+	    if(loginUser.getRole().equals("child")) {
+	    	furiganaService.convertTasksToHiragana(allTasks);
+	    }
 
-		model.addAttribute("tasks", tasks);
-		model.addAttribute("categories", categories);
-		model.addAttribute("categoryMap", categoryMap);
-		model.addAttribute("selectedCategory", categoryId);
+	    if (categoryId != null) {
+	        allTasks = allTasks.stream()
+	                .filter(t -> t.getCategoryId().equals(categoryId))
+	                .toList();
+	    }
 
-		return "tasks";
+	    if (sortBy != null) {
+	        allTasks = taskUtil.sortTasks(allTasks, sortBy);
+	    }
+
+	    LocalDate today = LocalDate.now();
+
+	    List<Task> overdueTasks = allTasks.stream()
+	            .filter(t -> "pending".equals(t.getStatus()))
+	            .filter(t -> {
+	                LocalDate due = t.getDueDate();
+	                return due != null && due.isBefore(today);
+	            })
+	            .toList();
+
+	    List<Task> unfinishedTasks = allTasks.stream()
+	            .filter(t -> "pending".equals(t.getStatus()))
+	            .filter(t -> {
+	                LocalDate due = t.getDueDate();
+	                return due == null || !due.isBefore(today);
+	            })
+	            .toList();
+
+	    List<Task> finishedTasks = allTasks.stream()
+	            .filter(t -> "done".equals(t.getStatus()) || "approved".equals(t.getStatus()))
+	            .toList();
+
+	    List<Category> categories = categoryRepo.findAll();
+	    Map<Integer, String> categoryMap = categories.stream()
+	            .collect(Collectors.toMap(Category::getId, Category::getName));
+
+	    model.addAttribute("overdueTasks", overdueTasks);
+	    model.addAttribute("unfinishedTasks", unfinishedTasks);
+	    model.addAttribute("finishedTasks", finishedTasks);
+	    model.addAttribute("categories", categories);
+	    model.addAttribute("categoryMap", categoryMap);
+	    model.addAttribute("selectedCategory", categoryId);
+	    model.addAttribute("sortBy", sortBy);
+	    model.addAttribute("loginUser", loginUser);
+
+	    return "tasks";
 	}
+
 
 	@GetMapping("/main/{id}")
 	public String detail(

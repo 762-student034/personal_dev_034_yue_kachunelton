@@ -17,11 +17,11 @@
 
 		<h2 th:text="${loginUser != null and loginUser.role == 'parent'} ? '子供登録' : '新規登録'"></h2>
 
-		<!-- 親がログインしていない場合（通常の新規登録） -->
+
 		<div th:if="${loginUser == null}" class="form-container">
 			<form th:action="@{/user/add}" method="post" th:object="${registerForm}">
 
-				<input type="hidden" name="role" value="parent"> <!-- th:fieldを使わない -->
+				<input type="hidden" name="role" value="parent">
 
 				<div class="form-group">
 					<label>ユーザー名</label>
@@ -52,11 +52,11 @@
 			</form>
 		</div>
 
-		<!-- 親がログインしている場合（子供登録） -->
+
 		<div th:if="${loginUser != null and loginUser.role == 'parent'}" class="form-container">
 			<form th:action="@{/user/add/child}" method="post" th:object="${registerForm}">
 
-				<input type="hidden" name="role" value="child"> <!-- th:fieldを使わない -->
+				<input type="hidden" name="role" value="child">
 
 				<div class="form-group">
 					<label>ユーザー名</label>

@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.example.demo.component.CustomAuthSuccessHandler;
 import com.example.demo.service.UserDetailsServiceImpl;
 
 @Configuration
@@ -18,7 +19,9 @@ public class SecurityConfig {
 
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
-
+    @Autowired
+    private CustomAuthSuccessHandler customSuccessHandler;
+    
     @Bean
     public Argon2PasswordEncoder passwordEncoder() {
         return new Argon2PasswordEncoder(16, 32, 1, 1 << 12, 3);
@@ -47,7 +50,7 @@ public class SecurityConfig {
 
             .formLogin(login -> login
             	    .loginPage("/login")
-            	    .loginProcessingUrl("/login")
+            	    .loginProcessingUrl("/login/auth")
             	    .usernameParameter("email".toLowerCase())
             	    .passwordParameter("password")
             	    .successHandler((req, res, auth) -> {
@@ -60,6 +63,7 @@ public class SecurityConfig {
             	    })
             	    .failureUrl("/login?error")
             	    .permitAll()
+            	    .successHandler(customSuccessHandler)
             	)
             .logout(logout -> logout
                 .logoutUrl("/logout")

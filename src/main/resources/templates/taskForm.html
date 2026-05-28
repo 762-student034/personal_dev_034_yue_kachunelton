@@ -5,7 +5,6 @@
     <title>タスク一覧 - チョアYO</title>
 	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
 	<script src="/js/darkmode.js" defer></script>
-
 </head>
 <body>
 
@@ -62,7 +61,7 @@
 			<!-- 締め切り -->
 			<div class="form-group">
 				<label>締め切り</label>
-				<input type="date" th:field="*{dueDate}">
+				<input type="datetime" th:field="*{dueDate}">
 				<div th:if="${#fields.hasErrors('dueDate')}" class="alert alert-error" style="margin-top:0.4rem;">
 					<span th:errors="*{dueDate}"></span>
 				</div>
