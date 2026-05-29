@@ -14,8 +14,10 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
-		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
-
+		<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+		</div>
+		<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>
 
 		<div class="page-header">
 			<h2>承認待ちタスク</h2>
@@ -27,15 +29,12 @@
 			承認待ちのタスクはありません。
 		</div>
 
-		<!-- タスク一覧 -->
 		<div class="task-list">
 			<div th:each="task : ${tasks}">
 
-				<!-- ★ Only show tasks with status = 'done' -->
 				<div th:if="${task.status == 'done'}" class="task-item">
 
 					<div class="task-check">
-						<!-- No checkmark yet because it's not approved -->
 					</div>
 
 					<div style="flex:1">
@@ -43,24 +42,18 @@
 
 						<div
 							style="margin-top: 0.3rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-							<!-- カテゴリバッジ -->
-							<span style="font-size: 0.75rem; background: var(--color-background-secondary);
-                                     border: 0.5px solid var(--color-border-tertiary);
-                                     padding: 2px 8px; border-radius: 99px;"
+							<span class="badge-category"
 								th:text="${categoryMap[task.categoryId]} ?: '未分類'">
 							</span>
 
-							<!-- ステータス -->
-							<span class="badge badge-done">done</span>
+							<span class="badge badge-done">承認待ち</span>
 
-							<!-- 優先度 -->
 							<span class="badge" th:classappend="'badge-' + ${task.priority}" th:text="${task.priority == 'low' ? '低' :
 							               task.priority == 'medium' ? '中' :
 							               task.priority == 'high' ? '高' : '不明'}">
 							</span>
 
 
-							<!-- 締め切り -->
 							<span th:if="${task.dueDate}"
 								style="font-size: 0.8rem; color: var(--color-text-secondary);">
 								📅 <span th:text="${task.dueDate}"></span>
@@ -70,7 +63,6 @@
 
 					<div class="task-points" th:text="${task.pointValue} + 'pt'"></div>
 
-					<!-- 承認ボタン -->
 					<div class="task-actions">
 						<form th:action="@{/tasks/approve/{id}(id=${task.id})}" method="post" style="display:inline;">
 							<button type="submit" class="btn btn-info btn-sm" onclick="return confirm('本当に承認しますか？');">

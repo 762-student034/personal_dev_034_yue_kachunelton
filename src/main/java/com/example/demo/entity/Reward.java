@@ -40,4 +40,7 @@ public class Reward {
     @Transient
     private String displayName;
     
+    @Column(name = "claimed_by")
+    private Integer claimedBy;
+    
 }

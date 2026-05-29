@@ -1,94 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-	<meta charset="UTF-8">
-	<title>タスク一覧 - チョアYO</title>
-	<link rel="stylesheet" th:href="@{/css/style.css}" media="all">
-	<script src="/js/darkmode.js" defer></script>
-
+    <meta charset="UTF-8">
+    <title>ユーザー登録</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="/js/darkmode.js" defer></script>
+    <script src="/js/snackbar.js" defer></script>
 </head>
 
 <body>
 
-	<div th:replace="~{header :: header}"></div>
+    <div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-	<main>
+    <div th:replace="~{header :: header}"></div>
 
-		<h2 th:text="${loginUser != null and loginUser.role == 'parent'} ? '子供登録' : '新規登録'"></h2>
+    <main>
 
+        <h2 th:text="${loginUser != null} ? '子供登録' : '新規登録'"></h2>
 
-		<div th:if="${loginUser == null}" class="form-container">
-			<form th:action="@{/user/add}" method="post" th:object="${registerForm}">
+        <div class="form-container">
 
-				<input type="hidden" name="role" value="parent">
+            <form th:action="${loginUser != null} ? @{/user/add/child} : @{/user/add}"
+                  method="post"
+                  th:object="${registerForm}">
 
-				<div class="form-group">
-					<label>ユーザー名<span style="color: red">*</span></label>
-					<input type="text" th:field="*{name}" placeholder="例: 田中 太郎">
-				</div>
-				<div class="form-group">
-					<label>メール<span style="color: red">*</span></label>
-					<input type="text" th:field="*{email}" placeholder="例: example@example.com">
-				</div>
-				<div class="form-group">
-					<label>パスワード<span style="color: red">*</span></label>
-					<input type="password" th:field="*{password}">
-				</div>
-				<div class="form-group">
-					<label>パスワード再入力<span style="color: red">*</span></label>
-					<input type="password" th:field="*{passwordConfirm}">
-				</div>
+                <input type="hidden" name="role" value="child" th:if="${loginUser != null}">
 
-				<div th:if="${errors}" class="alert alert-error">
-					<ul>
-						<li th:each="err : ${errors}" th:text="${err.defaultMessage}"></li>
-					</ul>
-				</div>
+                <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error">
+                    <ul>
+                        <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+                        <li th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></li>
+                        <li th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></li>
+                        <li th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></li>
+                        <li th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"></li>
+                    </ul>
+                </div>
 
-				<div class="form-actions">
-					<button type="submit" class="btn btn-primary">登録</button>
-				</div>
-			</form>
-		</div>
+                <div class="form-group">
+                    <label>ユーザー名<span style="color:red">*</span></label>
+                    <input type="text" th:field="*{name}" placeholder="例: 田中 太郎"
+                           th:classappend="${#fields.hasErrors('name')} ? ' input-error' : ''">
+                </div>
 
+                <div class="form-group">
+                    <label>メール<span style="color:red">*</span></label>
+                    <input type="text" th:field="*{email}" placeholder="例: example@example.com"
+                           th:classappend="${#fields.hasErrors('email')} ? ' input-error' : ''">
+                </div>
 
-		<div th:if="${loginUser != null and loginUser.role == 'parent'}" class="form-container">
-			<form th:action="@{/user/add/child}" method="post" th:object="${registerForm}">
+                <div class="form-group">
+                    <label>パスワード<span style="color:red">*</span></label>
+                    <input type="password" th:field="*{password}"
+                           th:classappend="${#fields.hasErrors('password')} ? ' input-error' : ''">
+                </div>
 
-				<input type="hidden" name="role" value="child">
+                <div class="form-group">
+                    <label>パスワード再入力<span style="color:red">*</span></label>
+                    <input type="password" th:field="*{passwordConfirm}"
+                           th:classappend="${#fields.hasErrors('passwordConfirm')} ? ' input-error' : ''">
+                </div>
 
-				<div class="form-group">
-					<label>ユーザー名<span style="color: red">*</span></label>
-					<input type="text" th:field="*{name}" placeholder="例: 田中 太郎">
-				</div>
-				<div class="form-group">
-					<label>メール<span style="color: red">*</span></label>
-					<input type="text" th:field="*{email}" placeholder="例: example@example.com">
-				</div>
-				<div class="form-group">
-					<label>パスワード<span style="color: red">*</span></label>
-					<input type="password" th:field="*{password}">
-				</div>
-				<div class="form-group">
-					<label>パスワード再入力<span style="color: red">*</span></label>
-					<input type="password" th:field="*{passwordConfirm}">
-				</div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">登録</button>
+                </div>
 
-				<div th:if="${errors}" class="alert alert-error">
-					<ul>
-						<li th:each="err : ${errors}" th:text="${err.defaultMessage}"></li>
-					</ul>
-				</div>
+            </form>
+        </div>
 
-				<div class="form-actions">
-					<button type="submit" class="btn btn-primary">登録</button>
-				</div>
-			</form>
-		</div>
-
-	</main>
+    </main>
 
 </body>
-
 </html>

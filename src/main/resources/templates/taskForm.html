@@ -77,7 +77,7 @@
 			<!-- 締め切り -->
 			<div class="form-group">
 				<label>締め切り<span style="color: red">*</span></label>
-				<input type="datetime" th:field="*{dueDate}">
+				<input type="date" th:field="*{dueDate}">
 				<div th:if="${#fields.hasErrors('dueDate')}" class="alert alert-error" style="margin-top:0.4rem;">
 					<span th:errors="*{dueDate}"></span>
 				</div>

@@ -1,12 +1,9 @@
 package com.example.demo.controller.Reward;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -31,39 +28,39 @@ public class ChildRewardController {
 
     @PostMapping("/rewards/claim/{id}")
     public String claimReward(
-    		RedirectAttributes ra,
+            RedirectAttributes ra,
             @PathVariable Integer id,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            Model model) {
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         User loginUser = userDetails.getUser();
         Reward reward = rewardRepo.findById(id).orElse(null);
 
         if (reward == null) {
-            model.addAttribute("error", "ごほうびが見つかりません");
+            flash.error(ra, "✖ ごほうびが見つかりません");
             return "redirect:/rewards";
         }
 
         if (!reward.getFamilyId().equals(loginUser.getFamilyId())) {
-            model.addAttribute("error", "他の家族のごほうびは申請できません");
+            flash.error(ra, "✖ 他の家族のごほうびは申請できません");
             return "redirect:/rewards";
         }
 
         if (reward.getPointCost() > loginUser.getTotalPoints()) {
-            model.addAttribute("error", "ポイントが足りません");
-
-            List<Reward> rewards = rewardRepo.findByFamilyId(loginUser.getFamilyId());
-            model.addAttribute("rewards", rewards);
-
-            return "rewards";
+            flash.error(ra, "✖ ポイントがたりません（ひつよう: "
+                    + reward.getPointCost() + "pt / しょじ: "
+                    + loginUser.getTotalPoints() + "pt）");
+            return "redirect:/rewards";
         }
 
         reward.setStatus("claimed");
+        reward.setClaimedBy(loginUser.getId());
+
         loginUser.setTotalPoints(loginUser.getTotalPoints() - reward.getPointCost());
 
         rewardRepo.save(reward);
         userRepo.save(loginUser);
-		flash.success(ra, "✅ ごほうびのきょうかをききました。すこしまちましょう");
+
+        flash.success(ra, "✅ ごほうびのきょうかをききました。すこしまちましょう");
         return "redirect:/rewards";
     }
 }

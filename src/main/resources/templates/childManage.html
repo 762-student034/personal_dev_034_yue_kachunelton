@@ -11,6 +11,11 @@
 <div th:replace="~{header :: header}"></div>
 
 <main>
+	<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+	</div>
+	<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+	</div>
+	
     <div class="page-header">
         <h2>こどもアカウント管理</h2>
         <div style="display:flex; gap:0.5rem;">

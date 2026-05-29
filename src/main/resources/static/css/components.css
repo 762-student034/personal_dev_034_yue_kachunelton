@@ -63,6 +63,7 @@
   border: 1px solid #E5E7EB;
   padding: 2px 8px;
   border-radius: 99px;
+  font-weight: bold;
 }
 
 /* ── こどもバッジ ── */
@@ -207,32 +208,44 @@ tbody td:last-child   { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
   box-shadow: 0 3px 0 rgba(0,0,0,0.2);
 }
 
-/* ── スナックバー ──*/
 
+/* ── スナックバー ── */
 .snackbar {
-    visibility: hidden;
-    min-width: 250px;
-    background-color: #2e7d32;
-    color: #fff;
-    text-align: center;
-    border-radius: 4px;
-    padding: 12px 24px;
-    position: fixed;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 9999;
-    font-size: 14px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--radius-xl);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  white-space: nowrap;
 }
 
 .snackbar.show {
-    visibility: visible;
-    opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
 }
 
+.snackbar-success {
+  background: var(--green);
+  color: white;
+}
 
+.snackbar-error {
+  background: var(--pink);
+  color: white;
+}
+
+/* 入力エラー */
+.input-error {
+  border-color: var(--pink) !important;
+  box-shadow: 0 0 0 3px rgba(255,107,157,0.2) !important;
+}
 
 
 /* ── レスポンシブ ── */

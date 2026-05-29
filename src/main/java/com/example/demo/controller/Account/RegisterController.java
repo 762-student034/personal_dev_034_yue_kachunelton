@@ -23,12 +23,9 @@ import com.example.demo.repository.UserRepository;
 @Controller
 public class RegisterController {
 
-    @Autowired
-    private UserRepository userRepo;
-    @Autowired
-    private FamiliesRepository familyRepo;
-    @Autowired
-    private Argon2PasswordEncoder passwordEncoder;
+    @Autowired private UserRepository userRepo;
+    @Autowired private FamiliesRepository familyRepo;
+    @Autowired private Argon2PasswordEncoder passwordEncoder;
 
     @GetMapping("/user/new")
     public String registerParentForm(Model model) {
@@ -45,12 +42,11 @@ public class RegisterController {
         if (!form.getPassword().equals(form.getPasswordConfirm())) {
             result.reject("passwordMismatch", "パスワードは一致していません");
         }
-
         if (userRepo.existsByEmail(form.getEmail())) {
             result.reject("emailExists", "登録済のメールアドレスです");
         }
-
         if (result.hasErrors()) {
+            model.addAttribute("registerForm", form);
             return "RegisterForm";
         }
 
@@ -64,7 +60,6 @@ public class RegisterController {
         user.setRole("parent");
         user.setFamilyId(family.getId());
         user.setTotalPoints(0);
-
         userRepo.save(user);
 
         return "redirect:/login";
@@ -72,8 +67,11 @@ public class RegisterController {
 
     @GetMapping("/user/new/child")
     @PreAuthorize("hasRole('PARENT')")
-    public String registerChildForm(Model model) {
+    public String registerChildForm(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
         model.addAttribute("registerForm", new RegisterForm());
+        model.addAttribute("loginUser", userDetails.getUser()); // ← 追加
         return "RegisterForm";
     }
 
@@ -82,17 +80,18 @@ public class RegisterController {
     public String registerChild(
             @Valid @ModelAttribute("registerForm") RegisterForm form,
             BindingResult result,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
 
         if (!form.getPassword().equals(form.getPasswordConfirm())) {
             result.reject("passwordMismatch", "パスワードは一致していません");
         }
-
         if (userRepo.existsByEmail(form.getEmail())) {
             result.reject("emailExists", "登録済のメールアドレスです");
         }
-
         if (result.hasErrors()) {
+            model.addAttribute("registerForm", form);
+            model.addAttribute("loginUser", userDetails.getUser());
             return "RegisterForm";
         }
 
@@ -103,9 +102,9 @@ public class RegisterController {
         child.setRole("child");
         child.setFamilyId(userDetails.getFamilyId());
         child.setTotalPoints(0);
-
         userRepo.save(child);
 
         return "redirect:/tasks";
     }
 }
+

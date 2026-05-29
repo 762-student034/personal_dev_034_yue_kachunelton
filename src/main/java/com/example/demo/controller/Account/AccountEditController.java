@@ -61,38 +61,21 @@ public class AccountEditController {
 
         User loginUser = userDetails.getUser();
 
-        if (!"parent".equals(loginUser.getRole())) {
-            return "redirect:/tasks";
-        }
-
         if (form.getPassword() != null && !form.getPassword().isBlank()) {
+            if (form.getPassword().length() < 8) {
+                result.rejectValue("password", "size", "パスワードは8文字以上で入力してください");
+            }
             if (!form.getPassword().equals(form.getPasswordConfirm())) {
                 result.reject("passwordMismatch", "パスワードが一致していません");
             }
         }
 
-        User existing = userRepo.findByEmail(form.getEmail());
-        if (existing != null && !existing.getId().equals(loginUser.getId())) {
-            result.rejectValue("email", "emailExists", "このメールアドレスは既に使われています");
-        }
-
         if (result.hasErrors()) {
-        	model.addAttribute("errors", result.getAllErrors());
             model.addAttribute("loginUser", loginUser);
             return "accountEdit";
         }
 
-        User user = userRepo.findById(loginUser.getId())
-                .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
-
-        user.setName(form.getName());
-        user.setEmail(form.getEmail());
-
-        if (form.getPassword() != null && !form.getPassword().isBlank()) {
-            user.setPasswordHash(passwordEncoder.encode(form.getPassword()));
-        }
-
-        userRepo.save(user);
+        userRepo.save(loginUser);
         flash.success(ra, "☑ アカウント更新しました");
 
         return "redirect:/account/edit?success";

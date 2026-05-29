@@ -14,8 +14,10 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
-		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
-		<div class="page-header">
+		<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+		</div>
+		<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>		<div class="page-header">
 			<h2 th:text="${loginUser.role == 'child'} ? 'タスクいちらん' : 'タスク一覧'"></h2>
 			<div th:if="${loginUser.role == 'parent'}" style="display:flex; gap:0.5rem;">
 				<a href="/tasks/add" class="btn btn-primary">＋ 新規タスク作成</a>

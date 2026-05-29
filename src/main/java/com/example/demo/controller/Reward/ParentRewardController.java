@@ -57,7 +57,8 @@ public class ParentRewardController {
 		reward.setName(form.getName());
 		reward.setPointCost(form.getPointCost());
 		reward.setAvailability(form.getAvailability());
-		reward.setStatus(form.getStatus());
+		reward.setStatus("pending");
+		furiganaService.toHiragana(form.getName());
 
 		rewardRepo.save(reward);
 		flash.success(ra, "✅ リワードを作成しました");
@@ -78,7 +79,6 @@ public class ParentRewardController {
 		form.setName(reward.getName());
 		form.setPointCost(reward.getPointCost());
 		form.setAvailability(reward.getAvailability());
-		form.setStatus(reward.getStatus());
 
 		model.addAttribute("rewardForm", form);
 		return "RewardForm";
@@ -101,7 +101,6 @@ public class ParentRewardController {
 		reward.setName(form.getName());
 		reward.setPointCost(form.getPointCost());
 		reward.setAvailability(form.getAvailability());
-		reward.setStatus(form.getStatus());
 		furiganaService.convertRewardToHiragana(reward);
 
 		rewardRepo.save(reward);

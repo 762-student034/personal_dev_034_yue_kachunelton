@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 public class RegisterForm {
 
-    @NotBlank(message = "名前は必須です")
+    @NotBlank(message = "ユーザー名は必須です")
     private String name;
 
     @NotBlank(message = "メールは必須です")

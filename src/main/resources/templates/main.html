@@ -14,9 +14,13 @@
 
 	<div th:replace="~{header :: header}"></div>
 
+	
+	
 	<main>
-		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
-		<div class="main-grid">
+		<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+		</div>
+		<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>		<div class="main-grid">
 
 			<div>
 				<div class="page-header">

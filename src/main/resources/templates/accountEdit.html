@@ -14,8 +14,11 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
-		<div class="snackbar" th:if="${successMessage}" th:text="${successMessage}"></div>
-
+		<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+		</div>
+		<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>
+		
 		<div class="page-header">
 			<h2>アカウント設定</h2>
 			<a href="/tasks" class="btn btn-dark">← タスク一覧へ戻る</a>

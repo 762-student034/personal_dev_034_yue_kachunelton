@@ -14,6 +14,10 @@
 	<div th:replace="~{header :: header}"></div>
 
 	<main>
+		<div class="snackbar snackbar-success" th:if="${successMessage}" th:text="${successMessage}">
+		</div>
+		<div class="snackbar snackbar-error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>
 
 		<div class="page-header">
 			<h2 th:text="${rewardForm.id != null} ? 'ごほうび編集' : 'ごほうび作成'"></h2>
@@ -54,22 +58,6 @@
 				</select>
 				<div class="alert alert-error" th:if="${#fields.hasErrors('availability')}" th:errors="*{availability}">
 				</div>
-
-			</div>
-
-			<!-- ステータス -->
-			<div class="form-group">
-				<label>ステータス<span style="color: red">*</span></label>
-				<select th:field="*{status}">
-					<option value="">選択してください</option>
-					<option value="available">交換可能</option>
-					<option value="claimed">承認待ち</option>
-					<option value="approved">効果中</option>
-					<option value="rejected">却下</option>
-				</select>
-				<div class="alert alert-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">
-				</div>
-
 
 			</div>
 
